@@ -334,6 +334,23 @@ main{padding-bottom:84px}
 @media(prefers-reduced-motion:reduce){.status-dialog.is-closing::backdrop{animation:none!important}}
 
 </style>
+<style>
+.status-dialog[open],
+.status-dialog[open]::backdrop,
+.status-dialog .status-panel,
+.status-dialog .netflix-account-status,
+.status-dialog .status-close,
+.status-dialog.is-closing,
+.status-dialog.is-closing::backdrop,
+.status-dialog.is-closing .status-panel,
+.status-dialog.is-closing .netflix-account-status,
+.status-dialog.is-closing .status-close {
+  animation: none !important;
+}
+.status-dialog.is-closing {
+  pointer-events: none;
+}
+</style>
 </head>
 <body>
 <div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
@@ -834,8 +851,26 @@ loginForm.addEventListener('submit', event => {
     if (dialog.open) return;
     dialog.getAnimations({subtree:true}).forEach(animation => animation.cancel());
     dialog.classList.remove('is-closing');
+    dialog.style.opacity = '';
+    dialog.style.transform = '';
     dialog.dataset.openedAt = String(Date.now());
     dialog.showModal();
+    const panel = dialog.querySelector('.status-panel,.netflix-account-status');
+    const close = dialog.querySelector('[data-close-status]');
+    const animations = [
+      dialog.animate(
+        [{opacity:0,transform:'translate3d(0,16px,0) scale(.96)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
+        {duration:360,easing:'cubic-bezier(.2,.8,.2,1)'}
+      )
+    ];
+    if (panel) animations.push(panel.animate(
+      [{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
+      {duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}
+    ));
+    if (close) animations.push(close.animate(
+      [{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:380,easing:'ease-out'}
+    ));
   });
 })();
 </script>
@@ -860,27 +895,7 @@ loginForm.addEventListener('submit', event => {
     }, {threshold:0.12,rootMargin:'0px 0px -35px 0px'});
     revealItems.forEach(element => observer.observe(element));
   }
-  if (reduceMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.querySelectorAll('.panel').forEach(panel => {
-    panel.setAttribute('data-premium-tilt','');
-    panel.addEventListener('pointermove',event => {
-      const rect = panel.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      panel.style.setProperty('--tilt-y', ((x - .5) * 3.2).toFixed(2) + 'deg');
-      panel.style.setProperty('--tilt-x', ((.5 - y) * 2.4).toFixed(2) + 'deg');
-      panel.style.setProperty('--tilt-lift','-2px');
-    });
-    panel.addEventListener('pointerleave',() => {
-      panel.style.setProperty('--tilt-x','0deg');
-      panel.style.setProperty('--tilt-y','0deg');
-      panel.style.setProperty('--tilt-lift','0px');
-    });
-  });
-})();
-</script>
-
-<script>
+  if (reduceMotion || !window.matchMedi<script>
 (() => {
   const dialog = document.getElementById('statusDialog');
   if (!dialog) return;
@@ -899,16 +914,48 @@ loginForm.addEventListener('submit', event => {
     const closeButton = dialog.querySelector('[data-close-status]');
     const animations = [
       dialog.animate(
-        [{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'},{opacity:0,transform:'translate3d(0,20px,0) scale(.95)',filter:'blur(9px)'}],
-        {duration:420,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}
+        [{opacity:1,transform:'translate3d(0,0,0) scale(1)'},{opacity:0,transform:'translate3d(0,14px,0) scale(.96)'}],
+        {duration:280,easing:'cubic-bezier(.7,0,.84,0)'}
       )
     ];
     if (panel) animations.push(panel.animate(
-      [{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,10px,0)'}],
-      {duration:300,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}
+      [{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,8px,0)'}],
+      {duration:230,easing:'cubic-bezier(.7,0,.84,0)'}
     ));
     if (closeButton) animations.push(closeButton.animate(
-      [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(8px)'}],
+      [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(6px)'}],
+      {duration:180,easing:'ease-in'}
+    ));
+    try {
+      await Promise.all(animations.map(animation => animation.finished));
+    } catch (error) {
+    } finally {
+      animations.forEach(animation => animation.cancel());
+      if (dialog.open) dialog.close();
+      dialog.classList.remove('is-closing');
+      closing = false;
+    }
+  };
+  const closeButton = dialog.querySelector('[data-close-status]');
+  if (closeButton) closeButton.addEventListener('click',event => {
+    event.preventDefault();
+    closeAnimated();
+  });
+  dialog.addEventListener('cancel',event => {
+    event.preventDefault();
+    closeAnimated();
+  });
+  dialog.addEventListener('click',event => {
+    if (event.target !== dialog) return;
+    if (Date.now() - Number(dialog.dataset.openedAt || 0) < 650) return;
+    closeAnimated();
+  });
+  dialog.addEventListener('close',() => {
+    dialog.classList.remove('is-closing');
+    closing = false;
+  });
+})();
+</script>],
       {duration:240,easing:'ease-in',fill:'forwards'}
     ));
     await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
