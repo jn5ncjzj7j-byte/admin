@@ -137,9 +137,9 @@ body:not(.authenticated) .login-gate{display:grid}
 .login-error{min-height:20px;margin-top:10px;color:#ff858b;font-size:12px;text-align:center}
 #adminPasswordField{display:none}
 
-.status-following{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:50!important;margin:0!important;box-shadow:0 12px 35px #0009;transform:translateY(-110%);transition:transform .28s ease}
-.status-following.is-visible{transform:translateY(0)}
-.status-top-hidden{visibility:hidden!important;height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;border:0!important;overflow:hidden!important}
+.status-following{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:50!important;margin:0!important;box-shadow:0 14px 42px #000b;opacity:0;pointer-events:none;transform:translate3d(0,-110%,0);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .38s ease;will-change:transform,opacity}
+.status-following.is-visible{opacity:1;pointer-events:auto;transform:translate3d(0,0,0)}
+.status-top-hidden{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){.status-following{transition:none}}
 </style>
 </head>
@@ -583,12 +583,16 @@ loginForm.addEventListener('submit', async event => {
   const hideAnnouncement = () => {
     window.clearTimeout(hideTimer);
     announcement.classList.remove('is-visible');
-    announcement.classList.add('status-top-hidden');
+    announcement.classList.add('status-top-hidden', 'status-following');
   };
   const showAnnouncement = () => {
+    if (announcement.classList.contains('is-visible')) return;
     window.clearTimeout(hideTimer);
     announcement.classList.remove('status-top-hidden');
-    announcement.classList.add('status-following', 'is-visible');
+    announcement.classList.add('status-following');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => announcement.classList.add('is-visible'));
+    });
     hideTimer = window.setTimeout(() => {
       announcement.classList.remove('is-visible');
       announcement.classList.add('status-top-hidden');
@@ -599,11 +603,8 @@ loginForm.addEventListener('submit', async event => {
     const movingUp = currentScrollY < lastScrollY - 2;
     const movingDown = currentScrollY > lastScrollY + 2;
     lastScrollY = currentScrollY;
-    if (movingDown) {
-      hideAnnouncement();
-    } else if (movingUp) {
-      showAnnouncement();
-    }
+    if (movingDown) hideAnnouncement();
+    else if (movingUp) showAnnouncement();
   };
   window.addEventListener('scroll', handleScroll, { passive: true });
   if (window.scrollY > 160) hideAnnouncement();
