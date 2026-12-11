@@ -204,7 +204,26 @@ function renderNetflixStatus(data) {
   markNetflixPaidButton.style.background = paid ? '#555' : 'var(--red)';
   netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
   netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
-  netflixPaidDate.textContent = 'วันที่ชำระล่าสุด: ' + (data.paidDate || 'ยังไม่มีข้อมูล');
+  if (paid) {
+    const paidAt = Number(data.paidAt);
+    const paidDate = Number.isFinite(paidAt) && paidAt > 0 ? new Date(paidAt) : data.paidDate ? new Date(data.paidDate + 'T00:00:00+07:00') : null;
+    const formatted = paidDate && !Number.isNaN(paidDate.getTime())
+      ? new Intl.DateTimeFormat('th-TH', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          timeZone: 'Asia/Bangkok'
+        }).format(paidDate)
+      : 'ไม่มีข้อมูลวันเวลาที่ชำระ';
+    netflixPaidDate.textContent = 'ชำระเมื่อ ' + formatted + ' น.';
+    netflixPaidDate.style.display = '';
+  } else {
+    netflixPaidDate.textContent = '';
+    netflixPaidDate.style.display = 'none';
+  }
 }
 
 async function loadNetflixStatus() {
