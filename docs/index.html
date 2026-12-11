@@ -43,7 +43,7 @@ main{width:min(1180px,calc(100% - 44px));margin:-35px auto 0;position:relative;z
 .panel-title{font-size:16px;font-weight:600}
 .panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
 .panel-body{padding:22px 23px 24px}
-.status-panel{margin-bottom:19px;padding:19px;border-radius:7px;background:linear-gradient(110deg,#33090d,#1b1112 72%,#171717);border:1px solid #e509143d}
+.status-panel{position:relative;z-index:6;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 22px;width:100%;margin:0;padding:13px 22px;border:0;border-bottom:1px solid #ffffff18;border-radius:0;background:linear-gradient(100deg,#30090d,#151010 58%,#1b1112);text-align:center}.status-panel .status-label{color:#e2c5c7;font-size:11px}.status-panel .netflix-status-value{margin:0;font-size:17px}.status-panel .netflix-status-date{margin:0;font-size:10px}.status-panel .netflix-paid-button{width:auto;min-width:180px;height:34px;margin:0;padding:0 13px;font-size:11px}
 .status-label{font-size:12px;color:#d7b7b9}
 .netflix-status-value{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:.1px}
 .netflix-status-value.paid{color:var(--green)}
@@ -140,6 +140,13 @@ body:not(.authenticated) .login-gate{display:grid}
 </head>
 <body>
 <div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านเพื่อเข้าใช้งาน Admin Dashboard</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
+<section class="status-panel" aria-live="polite" role="status">
+  <div class="status-label">ประกาศสถานะการชำระ Netflix ทั้งบัญชี</div>
+  <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
+  <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
+  <div class="netflix-status-date" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
+  <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
+</section>
 <header class="nav">
   <div class="logo"><img src="icon.png" alt="Netflix Admin logo"></div>
   <div class="nav-title">ADMIN</div>
@@ -159,13 +166,6 @@ body:not(.authenticated) .login-gate{display:grid}
     <section class="panel">
       <div class="panel-head"><div><div class="panel-title">จัดการการชำระเงิน</div><div class="panel-sub">ตรวจสอบและยืนยันรายการสมาชิก</div></div><div class="kicker">ADMIN</div></div>
       <div class="panel-body">
-        <section class="status-panel" aria-live="polite">
-          <div class="status-label">สถานะการชำระ Netflix ทั้งบัญชี</div>
-          <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
-          <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
-          <div class="netflix-status-date" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
-          <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
-        </section>
         <div class="field" id="adminPasswordField">
           <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
           <div class="control-wrap">
