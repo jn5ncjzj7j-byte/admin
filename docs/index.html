@@ -929,5 +929,155 @@ loginForm.addEventListener('submit', event => {
 })();
 </script>
 
+<script>
+(() => {
+  const selects = [...document.querySelectorAll('select')];
+  selects.forEach(select => {
+    if (select.dataset.customSelectReady === 'true') return;
+    select.dataset.customSelectReady = 'true';
+    const host = select.parentElement;
+    if (!host) return;
+    select.classList.add('native-select-source');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'custom-select';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.setAttribute('aria-haspopup','listbox');
+    trigger.setAttribute('aria-expanded','false');
+    const label = document.createElement('span');
+    label.className = 'custom-select-label';
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    chevron.setAttribute('viewBox','0 0 24 24');
+    chevron.setAttribute('fill','none');
+    chevron.setAttribute('stroke','currentColor');
+    chevron.setAttribute('stroke-width','1.8');
+    chevron.setAttribute('stroke-linecap','round');
+    chevron.setAttribute('stroke-linejoin','round');
+    chevron.classList.add('custom-select-chevron');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','m6 9 6 6 6-6');
+    chevron.appendChild(path);
+    trigger.append(label,chevron);
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+    menu.setAttribute('role','listbox');
+    menu.hidden = true;
+    document.body.appendChild(menu);
+    wrapper.appendChild(trigger);
+    host.insertBefore(wrapper,select);
+    let activeIndex = -1;
+    let closeTimer = 0;
+    const options = () => [...select.options];
+    const selectedIndex = () => Math.max(0,select.selectedIndex);
+    const sync = () => {
+      const current = options()[selectedIndex()];
+      label.textContent = current ? current.textContent : 'เลือกข้อมูล';
+      trigger.disabled = select.disabled;
+      wrapper.classList.toggle('is-disabled',select.disabled);
+      menu.replaceChildren();
+      const available = options().filter(option => !option.hidden);
+      if (!available.length) {
+        const empty = document.createElement('div');
+        empty.className = 'custom-select-empty';
+        empty.textContent = 'ไม่มีตัวเลือก';
+        menu.appendChild(empty);
+      }
+      available.forEach(option => {
+        const index = options().indexOf(option);
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'custom-select-option';
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected',String(index === select.selectedIndex));
+        item.disabled = option.disabled;
+        item.textContent = option.textContent;
+        item.addEventListener('click',() => {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+          sync();
+          close();
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+      if (select.disabled) close();
+    };
+    const position = () => {
+      const rect = trigger.getBoundingClientRect();
+      const roomBelow = window.innerHeight - rect.bottom - 12;
+      const roomAbove = rect.top - 12;
+      const openAbove = roomBelow < 180 && roomAbove > roomBelow;
+      const maxHeight = Math.max(110,Math.min(320,(openAbove ? roomAbove : roomBelow)));
+      menu.style.left = Math.max(10,Math.min(rect.left,window.innerWidth - rect.width - 10)) + 'px';
+      menu.style.width = rect.width + 'px';
+      menu.style.maxHeight = maxHeight + 'px';
+      menu.style.top = openAbove ? Math.max(10,rect.top - maxHeight - 8) + 'px' : Math.min(window.innerHeight - maxHeight - 10,rect.bottom + 8) + 'px';
+    };
+    const open = () => {
+      if (select.disabled) return;
+      window.clearTimeout(closeTimer);
+      sync();
+      menu.hidden = false;
+      menu.classList.remove('is-hiding');
+      position();
+      menu.classList.add('is-visible');
+      wrapper.classList.add('is-open');
+      trigger.setAttribute('aria-expanded','true');
+      const selected = menu.querySelector('[aria-selected="true"]');
+      if (selected) selected.scrollIntoView({block:'nearest'});
+    };
+    const close = () => {
+      if (menu.hidden) return;
+      menu.classList.remove('is-visible');
+      menu.classList.add('is-hiding');
+      wrapper.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded','false');
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        menu.hidden = true;
+        menu.classList.remove('is-hiding');
+      },190);
+    };
+    trigger.addEventListener('click',() => menu.hidden ? open() : close());
+    trigger.addEventListener('keydown',event => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (menu.hidden) open();
+        else {
+          const items = [...menu.querySelectorAll('.custom-select-option:not(:disabled)')];
+          activeIndex = Math.min(items.length - 1,activeIndex + 1);
+          items[activeIndex]?.focus();
+        }
+      }
+    });
+    menu.addEventListener('keydown',event => {
+      const items = [...menu.querySelectorAll('.custom-select-option:not(:disabled)')];
+      const current = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        trigger.focus();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const next = event.key === 'ArrowDown' ? Math.min(items.length - 1,current + 1) : Math.max(0,current - 1);
+        items[next]?.focus();
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
+      }
+    });
+    document.addEventListener('pointerdown',event => {
+      if (!wrapper.contains(event.target) && !menu.contains(event.target)) close();
+    });
+    window.addEventListener('resize',() => { if (!menu.hidden) position(); });
+    window.addEventListener('scroll',() => { if (!menu.hidden) position(); },true);
+    select.addEventListener('change',sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
+    sync();
+  });
+})();
+</script>
 </body>
 </html>
