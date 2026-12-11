@@ -7,7 +7,7 @@ function doGet(e) {
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
   if (action === "admin_confirm") {
-    if (e.parameter.password !== ADMIN_PASSWORD) {
+    if (!isValidAdminToken(e.parameter.token)) {
       return ContentService.createTextOutput("Wrong Password");
     }
 
@@ -79,9 +79,23 @@ function doGet(e) {
 
 function doPost(e) {
   var action = e && e.parameter ? e.parameter.action || "" : "";
+  var params = e && e.parameter ? e.parameter : {};
+
+  if (action === "admin_login") {
+    if (params.password !== ADMIN_PASSWORD) {
+      return jsonOutput({ success: false, error: "รหัสผ่านไม่ถูกต้อง" });
+    }
+    var token = Utilities.getUuid();
+    CacheService.getScriptCache().put("admin_session_" + token, "1", 21600);
+    return jsonOutput({ success: true, token: token });
+  }
+
+  if (action === "admin_validate") {
+    return jsonOutput({ success: isValidAdminToken(params.token) });
+  }
 
   if (action === "mark_unpaid") {
-    if (e.parameter.password !== ADMIN_PASSWORD) {
+    if (!isValidAdminToken(params.token)) {
       return jsonOutput({ success: false, error: "Unauthorized" });
     }
 
@@ -103,7 +117,7 @@ function doPost(e) {
   }
 
   if (action === "mark_paid") {
-    if (e.parameter.password !== ADMIN_PASSWORD) {
+    if (!isValidAdminToken(params.token)) {
       return jsonOutput({ success: false, error: "Unauthorized" });
     }
 
@@ -129,6 +143,11 @@ function doPost(e) {
   }
 
   return jsonOutput({ success: false, error: "Unknown action" });
+}
+
+function isValidAdminToken(token) {
+  if (!token || typeof token !== "string") return false;
+  return CacheService.getScriptCache().get("admin_session_" + token) === "1";
 }
 
 function getNetflixStatus() {
