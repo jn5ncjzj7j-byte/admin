@@ -295,7 +295,7 @@ button:focus-visible { outline: 3px solid rgba(255,102,112,.85); outline-offset:
         <div class="netflix-status-title">สถานะการชำระ Netflix ทั้งบัญชี</div>
         <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
         <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
-        <button class="netflix-paid-button" id="markNetflixPaid" type="button">Mark Netflix as Paid</button>
+        <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
       </section>
       <div class="field">
         <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
@@ -386,7 +386,7 @@ const markNetflixPaidButton = document.getElementById('markNetflixPaid');
 function renderNetflixStatus(data) {
   if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
   const paid = Number(data.paid) === 1;
-  netflixPaidValue.textContent = paid ? 'PAID' : 'UNPAID';
+  netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
   netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
   netflixPaidDate.textContent = 'วันที่ชำระล่าสุด: ' + (data.paidDate || 'ยังไม่มีข้อมูล');
 }
@@ -422,13 +422,13 @@ async function markNetflixPaid() {
     if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด');
     const result = await response.json();
     if (!result || result.success !== true) throw new Error(result && result.error ? result.error : 'บันทึกสถานะไม่สำเร็จ');
-    setStatus('บันทึกสถานะ Netflix เป็น PAID แล้ว', 'success');
+    setStatus('บันทึกสถานะ Netflix เป็นจ่ายแล้วเรียบร้อย', 'success');
     await loadNetflixStatus();
   } catch (error) {
     setStatus(error.message || 'ไม่สามารถบันทึกสถานะ Netflix ได้', 'error');
   } finally {
     markNetflixPaidButton.disabled = false;
-    markNetflixPaidButton.textContent = 'Mark Netflix as Paid';
+    markNetflixPaidButton.textContent = 'ทำเครื่องหมายว่าจ่ายแล้ว';
   }
 }
 
