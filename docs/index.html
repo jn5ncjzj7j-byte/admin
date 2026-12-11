@@ -205,6 +205,17 @@ button:not(:disabled):active,.hero-button:active,.pay-button:active{transform:tr
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}[data-premium-reveal]{opacity:1;transform:none}}
 
 
+.login-gate{opacity:1;visibility:visible;transition:opacity .55s cubic-bezier(.16,1,.3,1),visibility .55s}
+.login-gate.login-exiting{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+.login-gate.login-exiting .login-card{animation:premium-login-out .52s cubic-bezier(.16,1,.3,1) both}
+@keyframes premium-login-out{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(0,-22px,0) scale(.94);filter:blur(7px)}}
+@keyframes premium-login-in{0%{opacity:0;transform:translate3d(0,22px,0) scale(.96);filter:blur(7px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+body.authenticated .nav,body.authenticated .hero,body.authenticated main{animation:premium-login-in .78s cubic-bezier(.16,1,.3,1) both}
+body.authenticated .hero{animation-delay:.06s}
+body.authenticated main{animation-delay:.12s}
+.member-change{animation:premium-change .58s cubic-bezier(.16,1,.3,1) both}
+.member-panel-change{animation:premium-enter .62s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){.login-gate,.login-gate.login-exiting,.login-gate.login-exiting .login-card,body.authenticated .nav,body.authenticated .hero,body.authenticated main,.member-change,.member-panel-change{animation:none!important;transition:none!important;filter:none!important;transform:none!important;opacity:1!important;visibility:visible!important}}
 :root{--motion-fast:180ms;--motion-mid:360ms;--motion-slow:680ms;--motion-ease:cubic-bezier(.16,1,.3,1)}
 @keyframes premium-enter{0%{opacity:0;transform:translate3d(0,22px,0) scale(.975);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 @keyframes premium-dialog-in{0%{opacity:0;transform:translate3d(0,28px,0) scale(.94);filter:blur(8px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
@@ -481,8 +492,22 @@ function setStatus(message, type = '') {
   elements.status.append(icon, text);
 }
 
+let lastAnimatedMember = "";
+function replayMemberAnimation(element, animationClass = "member-change") {
+  if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.classList.remove(animationClass);
+  void element.offsetWidth;
+  element.classList.add(animationClass);
+}
 function updateUI(name) {
   const user = users.find(item => item.name === name);
+  const memberChanged = Boolean(name && name !== lastAnimatedMember);
+  if (memberChanged) {
+    lastAnimatedMember = name;
+    [elements.info, elements.amountTotal, elements.balance, elements.summaryTotal, elements.amount].forEach((element,index) => {
+      replayMemberAnimation(element, index === 0 ? "member-panel-change" : "member-change");
+    });
+  }
   if (!user) {
     elements.info.classList.remove('visible');
     elements.summaryPlaceholder.style.display = 'grid';
@@ -641,8 +666,16 @@ async function validateAdminSession(token) {
 async function enterAdmin(token) {
   adminToken = token;
   sessionStorage.setItem('admin_session_token', token);
-  document.body.classList.add('authenticated');
   loginPassword.value = '';
+  const loginGate = document.querySelector('.login-gate');
+  if (loginGate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    loginGate.classList.add('login-exiting');
+    document.body.classList.add('authenticated');
+    await new Promise(resolve => window.setTimeout(resolve, 560));
+    loginGate.classList.remove('login-exiting');
+  } else {
+    document.body.classList.add('authenticated');
+  }
   await Promise.all([loadUsers(), loadNetflixStatus()]);
 }
 
