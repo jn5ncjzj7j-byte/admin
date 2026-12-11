@@ -335,7 +335,7 @@ main{padding-bottom:84px}
 </style>
 </head>
 <body>
-<div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านเพื่อเข้าใช้งาน Admin Dashboard</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
+<div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
 <dialog class="status-dialog" id="statusDialog"><section class="status-panel" aria-live="polite" role="status">
   <div class="status-label">ประกาศสถานะการชำระ Netflix ทั้งบัญชี</div>
   <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
@@ -758,9 +758,14 @@ async function enterAdmin(token) {
   await Promise.all([loadUsers(), loadNetflixStatus()]);
 }
 
-loginForm.addEventListener('submit', async event => {
-  event.preventDefault();
+let loginDebounce = 0;
+let loginInProgress = false;
+
+async function submitAdminLogin() {
+  if (loginInProgress || !loginPassword.value) return;
+  loginInProgress = true;
   loginButton.disabled = true;
+  loginPassword.disabled = true;
   loginButton.textContent = 'กำลังตรวจสอบ...';
   loginError.textContent = '';
   try {
@@ -776,10 +781,28 @@ loginForm.addEventListener('submit', async event => {
     await enterAdmin(result.token);
   } catch (error) {
     loginError.textContent = error.message || 'เข้าสู่ระบบไม่สำเร็จ';
+    loginPassword.disabled = false;
+    loginPassword.focus();
+    loginPassword.select();
   } finally {
+    loginInProgress = false;
+    loginPassword.disabled = false;
     loginButton.disabled = false;
     loginButton.textContent = 'เข้าสู่ระบบ';
   }
+}
+
+loginPassword.addEventListener('input', () => {
+  window.clearTimeout(loginDebounce);
+  loginError.textContent = '';
+  if (!loginPassword.value) return;
+  loginDebounce = window.setTimeout(submitAdminLogin, 750);
+});
+
+loginForm.addEventListener('submit', event => {
+  event.preventDefault();
+  window.clearTimeout(loginDebounce);
+  submitAdminLogin();
 });
 
 (async function initializeAdmin() {
