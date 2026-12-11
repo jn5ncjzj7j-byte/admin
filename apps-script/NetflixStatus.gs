@@ -28,10 +28,12 @@ function doGet(e) {
         if (payAmount >= b) {
           payAmount -= b;
           b = 0;
-          c -= payAmount;
+          c = Math.max(0, c - payAmount);
         } else {
           b -= payAmount;
         }
+
+        c = Math.max(0, c);
 
         sheet.getRange(i + 1, 2).setValue(b / 100);
         sheet.getRange(i + 1, 3).setValue(c / 100);
@@ -55,10 +57,16 @@ function doGet(e) {
     var nameVal = String(memberData[i][0] || "").trim();
 
     if (nameVal !== "" && nameVal !== "undefined") {
+      var balance = Math.max(0, Number(memberData[i][2] || 0));
+
+      if (Number(memberData[i][2] || 0) < 0) {
+        memberSheet.getRange(i + 1, 3).setValue(0);
+      }
+
       members.push({
         name: nameVal,
         amount: Number(memberData[i][1] || 0),
-        balance: Number(memberData[i][2] || 0)
+        balance: balance
       });
     }
   }
@@ -203,10 +211,10 @@ function autoRolloverMonthly() {
   for (var i = 1; i < data.length; i++) {
     if (data[i][0]) {
       var b = parseFloat(data[i][1] || 0);
-      var c = parseFloat(data[i][2] || 0);
+      var c = Math.max(0, parseFloat(data[i][2] || 0));
 
       sheet.getRange(i + 1, 2).setValue(0);
-      sheet.getRange(i + 1, 3).setValue(Number((c + b).toFixed(2)));
+      sheet.getRange(i + 1, 3).setValue(Math.max(0, Number((c + b).toFixed(2))));
     }
   }
 }
