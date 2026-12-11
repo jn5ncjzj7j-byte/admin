@@ -402,7 +402,11 @@ async function loadUsers() {
       option.textContent = user.name;
       elements.name.appendChild(option);
     });
+    const savedName = localStorage.getItem('admin_selected_member') || '';
+    const savedMemberExists = users.some(user => user.name === savedName);
+    elements.name.value = savedMemberExists ? savedName : '';
     elements.name.disabled = false;
+    updateUI(elements.name.value);
     if (!Array.isArray(data) && data.netflix && data.netflix.success === true) {
       renderNetflixStatus(data.netflix);
     }
@@ -457,8 +461,6 @@ async function submitPay() {
     setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
     elements.pass.value = '';
     await loadUsers();
-    elements.name.value = '';
-    updateUI('');
     setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
   } catch (error) {
     setStatus(error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง', 'error');
@@ -471,7 +473,12 @@ async function submitPay() {
   }
 }
 
-elements.name.addEventListener('change', event => updateUI(event.target.value));
+elements.name.addEventListener('change', event => {
+  const name = event.target.value;
+  if (name) localStorage.setItem('admin_selected_member', name);
+  else localStorage.removeItem('admin_selected_member');
+  updateUI(name);
+});
 elements.amount.addEventListener('input', () => {
   elements.submit.disabled = !elements.name.value || !(Number(elements.amount.value) > 0);
 });
