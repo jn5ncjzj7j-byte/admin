@@ -175,7 +175,7 @@ body:not(.authenticated) .login-gate{display:grid}
         </div>
         <div class="field">
           <div class="label-row"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="field-hint">สกุลเงินบาท (THB)</span></div>
-          <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+          <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0">
           <div class="amount-note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
         </div>
         <button id="btnSubmit" class="submit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>ยืนยันการหักเงิน</button>
@@ -188,10 +188,10 @@ body:not(.authenticated) .login-gate{display:grid}
         <section class="summary" id="infoBox" aria-live="polite">
           <div class="summary-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg>สรุปยอดของสมาชิก</div>
           <div class="metric-grid">
-            <div class="metric"><div class="metric-label">ค่าบริการเดือนนี้</div><div class="metric-value" id="txtAmt">0.00<span class="currency">บาท</span></div></div>
-            <div class="metric"><div class="metric-label">ยอดค้างชำระ</div><div class="metric-value balance" id="txtBal">0.00<span class="currency">บาท</span></div></div>
+            <div class="metric"><div class="metric-label">ค่าบริการเดือนนี้</div><div class="metric-value" id="txtAmt">0<span class="currency">บาท</span></div></div>
+            <div class="metric"><div class="metric-label">ยอดค้างชำระ</div><div class="metric-value balance" id="txtBal">0<span class="currency">บาท</span></div></div>
           </div>
-          <div class="summary-total"><div><strong>ยอดรวมทั้งหมด</strong><span>ค่าบริการเดือนนี้ + ยอดค้างชำระ</span></div><div class="summary-total-value" id="summaryTotal">0.00<small>บาท</small></div></div>
+          <div class="summary-total"><div><strong>ยอดรวมทั้งหมด</strong><span>ค่าบริการเดือนนี้ + ยอดค้างชำระ</span></div><div class="summary-total-value" id="summaryTotal">0<small>บาท</small></div></div>
         </section>
         <div class="summary-placeholder" id="summaryPlaceholder">
           <div class="placeholder-icon">▣</div>
@@ -335,7 +335,7 @@ async function markNetflixPaid() {
 const money = value => {
   const number = Math.max(0, Number(value) || 0);
   return (Number.isFinite(number) ? number : 0).toLocaleString('th-TH', {
-    minimumFractionDigits: 2,
+    minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
     maximumFractionDigits: 2
   });
 };
@@ -433,7 +433,7 @@ async function submitPay() {
     return;
   }
   if (!Number.isFinite(amount) || amount <= 0) {
-    setStatus('กรุณากรอกจำนวนเงินที่มากกว่า 0.00 บาท', 'error');
+    setStatus('กรุณากรอกจำนวนเงินที่มากกว่า 0 บาท', 'error');
     elements.amount.focus();
     return;
   }
@@ -460,6 +460,8 @@ async function submitPay() {
     const result = (await response.text()).trim();
 
     if (result !== 'Success') throw new Error('ไม่สามารถบันทึกได้: ' + result);
+    selectedMemberName = name;
+    elements.name.value = name;
     setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
     elements.pass.value = '';
     await loadUsers();
