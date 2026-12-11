@@ -1,235 +1,526 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.</title>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --netflix-red: #E50914;
-            --netflix-black: #141414;
-            --netflix-dark-grey: #181818;
-            --netflix-light-grey: #2f2f2f;
-            --text-white: #ffffff;
-            --text-grey: #b3b3b3;
-        }
-
-        body {
-            font-family: 'Kanit', sans-serif;
-            background-color: var(--netflix-black);
-            color: var(--text-white);
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .admin-card {
-            background-color: rgba(0, 0, 0, 0.9);
-            padding: 40px;
-            border-radius: 8px;
-            width: 100%;
-            max-width: 450px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
-            border: 1px solid #333;
-        }
-
-        h2 {
-            color: var(--netflix-red);
-            font-size: 28px;
-            text-align: center;
-            margin-bottom: 30px;
-            font-weight: 600;
-            letter-spacing: 1px;
-        }
-
-        .form-group { margin-bottom: 20px; }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 13px;
-            color: var(--text-grey);
-            text-transform: uppercase;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 14px 15px;
-            background-color: var(--netflix-light-grey);
-            border: none;
-            border-radius: 4px;
-            color: white;
-            font-size: 16px;
-            font-family: 'Kanit', sans-serif;
-            box-sizing: border-box;
-            outline: none;
-        }
-
-        input:focus {
-            background-color: #444;
-            border-bottom: 3px solid var(--netflix-red);
-        }
-
-        .info-panel {
-            background-color: var(--netflix-dark-grey);
-            padding: 20px;
-            border-radius: 4px;
-            margin: 25px 0;
-            display: none;
-            border: 1px solid #333;
-        }
-
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        .val-red { color: var(--netflix-red); font-weight: 600; }
-
-        .btn-confirm {
-            width: 100%;
-            background-color: var(--netflix-red);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 4px;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-top: 10px;
-        }
-
-        .btn-confirm:hover { background-color: #ff1e29; transform: scale(1.01); }
-
-        .btn-confirm:disabled { background-color: #555; cursor: not-allowed; }
-
-        .status-msg {
-            text-align: center;
-            font-size: 13px;
-            margin-top: 20px;
-            color: var(--text-grey);
-            display: none;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="หน้าจัดการยอดเงินสมาชิก">
+<title>จัดการยอดเงิน · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090d18;
+  --surface: rgba(17, 24, 39, .88);
+  --surface-2: #151e30;
+  --surface-3: #1b2740;
+  --line: rgba(148, 163, 184, .15);
+  --text: #f4f7ff;
+  --muted: #9aa8bd;
+  --accent: #8b9cff;
+  --accent-strong: #6d7ff2;
+  --green: #45d6a0;
+  --red: #ff7185;
+  --shadow: 0 28px 90px rgba(0, 0, 0, .42);
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-family: 'Kanit', sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(91, 111, 255, .17), transparent 34%),
+    radial-gradient(ellipse at 88% 88%, rgba(37, 190, 160, .10), transparent 32%),
+    var(--bg);
+}
+button, input, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.shell { width: min(100%, 620px); }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 4px 18px;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(167, 180, 255, .26);
+  border-radius: 15px;
+  color: #dce2ff;
+  background: linear-gradient(145deg, #6478ef, #3544a5);
+  box-shadow: 0 8px 24px rgba(87, 105, 235, .28);
+}
+.brand-mark svg { width: 22px; height: 22px; }
+.brand-name { font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+.brand-caption { color: var(--muted); font-size: 12px; margin-top: -2px; }
+.secure-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #b9c7dc;
+  background: rgba(20, 29, 46, .65);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.secure-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(69,214,160,.65); }
+.card {
+  overflow: hidden;
+  border: 1px solid rgba(153, 170, 205, .17);
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(24px);
+}
+.card-head {
+  position: relative;
+  padding: 30px 30px 25px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(115deg, rgba(88, 105, 226, .15), transparent 72%);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #aebaff;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.eyebrow span { width: 19px; height: 1px; background: var(--accent); }
+h1 { margin: 9px 0 4px; font-size: clamp(25px, 5vw, 32px); line-height: 1.25; font-weight: 600; letter-spacing: -.4px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 13px; font-weight: 300; }
+.card-body { padding: 26px 30px 30px; }
+.field { margin-bottom: 20px; }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+label { color: #d7dfed; font-size: 13px; font-weight: 500; }
+.field-hint { color: #7f8da4; font-size: 11px; }
+.control-wrap { position: relative; }
+.control {
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  outline: none;
+  color: var(--text);
+  background: rgba(7, 12, 23, .72);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.control::placeholder { color: #65738a; }
+.control:focus { border-color: rgba(139,156,255,.8); background: rgba(10,16,31,.96); box-shadow: 0 0 0 4px rgba(109,127,242,.13); }
+select.control { appearance: none; padding-right: 45px; cursor: pointer; }
+.select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  color: #8796b1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  color: #9aa8bd;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.password-toggle:hover { color: white; background: rgba(255,255,255,.06); }
+.password-toggle svg { width: 18px; height: 18px; }
+.password-input { padding-right: 54px; }
+.inline-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  color: #aebaff;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+.text-button:disabled { opacity: .45; cursor: wait; }
+.text-button svg { width: 14px; height: 14px; }
+.summary {
+  display: none;
+  margin: 4px 0 22px;
+  padding: 18px;
+  border: 1px solid rgba(139,156,255,.22);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(87,103,211,.13), rgba(21,30,48,.7));
+  animation: reveal .25s ease both;
+}
+.summary.visible { display: block; }
+.summary-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #c7d0ff; font-size: 12px; font-weight: 500; }
+.summary-title svg { width: 16px; height: 16px; }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(157,174,211,.11);
+  border-radius: 12px;
+  background: rgba(5,10,20,.32);
+}
+.metric-label { color: var(--muted); font-size: 11px; }
+.metric-value { overflow-wrap: anywhere; margin-top: 4px; color: #f4f7ff; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metric-value.balance { color: #ff9aa9; }
+.currency { margin-left: 4px; color: #8c9ab1; font-size: 11px; font-weight: 400; }
+.amount-input { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.amount-note { margin-top: 7px; color: #8291a9; font-size: 11px; }
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 8px;
+  border: 1px solid rgba(201,207,255,.2);
+  border-radius: 14px;
+  color: white;
+  background: linear-gradient(110deg, #7184f5, #5868d8);
+  box-shadow: 0 10px 26px rgba(82,101,225,.25);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .2s, filter .2s, box-shadow .2s;
+}
+.submit:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 13px 30px rgba(82,101,225,.34); transform: translateY(-1px); }
+.submit:active:not(:disabled) { transform: translateY(0); }
+.submit:disabled { opacity: .58; cursor: wait; box-shadow: none; }
+.submit svg { width: 19px; height: 19px; }
+.status {
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 17px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: #c8d3e5;
+  background: rgba(8,14,25,.65);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.status.show { display: flex; }
+.status.success { border-color: rgba(69,214,160,.24); color: #a7f0d3; background: rgba(26,104,78,.12); }
+.status.error { border-color: rgba(255,113,133,.25); color: #ffb1bc; background: rgba(130,36,54,.12); }
+.status svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 1px; }
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 17px 12px 0;
+  color: #6f7e94;
+  font-size: 11px;
+}
+.footer svg { width: 13px; height: 13px; }
+.spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+button:focus-visible { outline: 3px solid rgba(174,186,255,.8); outline-offset: 3px; }
+@media (max-width: 520px) {
+  body { padding-left: 12px; padding-right: 12px; }
+  .topbar { margin: 0 3px 14px; }
+  .card { border-radius: 21px; }
+  .card-head { padding: 25px 21px 21px; }
+  .card-body { padding: 22px 21px 24px; }
+  .secure-tag { padding: 6px 9px; font-size: 10px; }
+  .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
 </head>
 <body>
-
-<div class="admin-card">
-    <h2>แก้ไขเงิน</h2>
-    
-    <div class="form-group">
-        <label>รหัส</label>
-        <input type="password" id="pass" placeholder="ใส่รหัส...">
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12.1V21"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Admin Console</div>
+        <div class="brand-caption">ระบบจัดการสมาชิก</div>
+      </div>
     </div>
+    <div class="secure-tag"><span class="secure-dot"></span> Secure access</div>
+  </header>
 
-    <div class="form-group">
-        <label>เลือกรายชื่อ</label>
-        <select id="nameSelect" onchange="updateUI(this.value)">
-            <option value="">-- กำลังโหลดชื่อ --</option>
-        </select>
+  <section class="card" aria-labelledby="pageTitle">
+    <div class="card-head">
+      <div class="eyebrow"><span></span> MEMBER MANAGEMENT</div>
+      <h1 id="pageTitle">จัดการยอดเงิน</h1>
+      <p class="subtitle">ตรวจสอบข้อมูลและยืนยันการหักยอดของสมาชิก</p>
     </div>
-
-    <div id="infoBox" class="info-panel">
-        <div class="info-row">
-            <span>ยอดเดือนนี้ :</span>
-            <span id="txtAmt">0.00</span>
+    <div class="card-body">
+      <div class="field">
+        <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
+        <div class="control-wrap">
+          <input class="control password-input" type="password" id="pass" placeholder="กรอกรหัสผู้ดูแล" autocomplete="current-password">
+          <button class="password-toggle" id="togglePassword" type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+          </button>
         </div>
-        <div class="info-row">
-            <span>ยอดค้างชำระ :</span>
-            <span id="txtBal" class="val-red">0.00</span>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="nameSelect">เลือกรายชื่อสมาชิก</label>
+          <button class="text-button" id="refreshButton" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
+            โหลดรายชื่อใหม่
+          </button>
         </div>
-    </div>
+        <div class="control-wrap">
+          <select class="control" id="nameSelect" disabled>
+            <option value="">กำลังโหลดรายชื่อ...</option>
+          </select>
+          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
 
-    <div class="form-group">
-        <label>ใส่ยอดเงิน</label>
-        <input type="number" id="payInput" step="0.01" placeholder="0.00">
-    </div>
+      <section class="summary" id="infoBox" aria-live="polite">
+        <div class="summary-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg>
+          สรุปยอดของสมาชิก
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-label">ยอดเดือนนี้</div>
+            <div class="metric-value" id="txtAmt">0.00<span class="currency">THB</span></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">ยอดค้างชำระ</div>
+            <div class="metric-value balance" id="txtBal">0.00<span class="currency">THB</span></div>
+          </div>
+        </div>
+      </section>
 
-    <button id="btnSubmit" class="btn-confirm" onclick="submitPay()">ยืนยันการหักเงิน</button>
-    <div id="loadingText" class="status-msg">บันทึกข้อมูลสำเร็จ</div>
-</div>
+      <div class="field">
+        <div class="label-row"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="field-hint">สกุลเงินบาท (THB)</span></div>
+        <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+        <div class="amount-note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
+      </div>
+
+      <button id="btnSubmit" class="submit" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        ยืนยันการหักเงิน
+      </button>
+      <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+  <footer class="footer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    ข้อมูลสำหรับผู้ดูแลระบบเท่านั้น
+  </footer>
+</main>
 
 <script>
-    // เชื่อมต่อกับ URL ใหม่ของคุณ
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxQHFzt7U21SDZ05aDWy3hqZVaR6BPrvuEwnsLh8eU6DE72meJatoksMpAdudU46KEUJg/exec';
-    
-    let users = [];
+const API_URL = 'https://script.google.com/macros/s/AKfycbxQHFzt7U21SDZ05aDWy3hqZVaR6BPrvuEwnsLh8eU6DE72meJatoksMpAdudU46KEUJg/exec';
 
-    // ดึงข้อมูลสมาชิก
-    window.onload = async () => {
-        try {
-            const res = await fetch(API_URL);
-            users = await res.json();
-            const select = document.getElementById('nameSelect');
-            select.innerHTML = '<option value="">-- เลือกรายชื่อ --</option>';
-            users.forEach(u => {
-                let opt = document.createElement('option');
-                opt.value = u.name; 
-                opt.innerText = u.name;
-                select.appendChild(opt);
-            });
-        } catch (e) { 
-            alert("ไม่สามารถ"); 
-        }
-    };
+let users = [];
+let isSubmitting = false;
 
-    // อัปเดตยอดเมื่อเลือกชื่อ (Fix undefined & ทศนิยมบนหน้าจอ)
-    function updateUI(name) {
-        const u = users.find(x => x.name === name);
-        if(u) {
-            const amt = parseFloat(u.amount || 0);
-            const bal = parseFloat(u.balance || 0);
-            document.getElementById('txtAmt').innerText = amt.toFixed(2);
-            document.getElementById('txtBal').innerText = bal.toFixed(2);
-            // แนะนำยอดโอนเป็นยอดรวม
-            document.getElementById('payInput').value = (amt + bal).toFixed(2);
-            document.getElementById('infoBox').style.display = 'block';
-        } else {
-            document.getElementById('infoBox').style.display = 'none';
-        }
-    }
+const elements = {
+  pass: document.getElementById('pass'),
+  name: document.getElementById('nameSelect'),
+  amount: document.getElementById('payInput'),
+  info: document.getElementById('infoBox'),
+  amountTotal: document.getElementById('txtAmt'),
+  balance: document.getElementById('txtBal'),
+  submit: document.getElementById('btnSubmit'),
+  refresh: document.getElementById('refreshButton'),
+  status: document.getElementById('statusMessage')
+};
 
-    // ส่งคำสั่งหักเงิน
-    async function submitPay() {
-        const name = document.getElementById('nameSelect').value;
-        const amt = document.getElementById('payInput').value;
-        const pass = document.getElementById('pass').value;
-        const btn = document.getElementById('btnSubmit');
-        const loader = document.getElementById('loadingText');
+const money = value => {
+  const number = Number(value);
+  return (Number.isFinite(number) ? number : 0).toLocaleString('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+};
 
-        if(!name || !amt || !pass) return alert("โปรดใส่ข้อมูลให้หมด");
-        if(!confirm(`Confirm payment for ${name} amount ${amt} THB?`)) return;
+function setStatus(message, type = '') {
+  elements.status.className = message ? 'status show ' + type : 'status';
+  elements.status.replaceChildren();
+  if (!message) return;
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-width', '1.8');
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', type === 'error' ? 'M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z' : 'm5 12 4 4L19 6');
+  icon.appendChild(path);
+  const text = document.createElement('span');
+  text.textContent = message;
+  elements.status.append(icon, text);
+}
 
-        btn.disabled = true;
-        loader.style.display = 'block';
-        loader.innerText = "กำลังทำงาน...";
+function updateUI(name) {
+  const user = users.find(item => item.name === name);
+  if (!user) {
+    elements.info.classList.remove('visible');
+    elements.amount.value = '';
+    elements.submit.disabled = true;
+    return;
+  }
 
-        try {
-            const finalUrl = `${API_URL}?action=admin_confirm&password=${encodeURIComponent(pass)}&name=${encodeURIComponent(name)}&pay_amount=${amt}`;
-            const res = await fetch(finalUrl);
-            const result = await res.text();
-            
-            if(result === "Success") {
-                alert("แก้ใขเสร็จแล้ว");
-                location.reload();
-            } else {
-                alert("Error: " + result);
-                btn.disabled = false;
-                loader.style.display = 'none';
-            }
-        } catch (e) {
-            alert("Network Error!");
-            btn.disabled = false;
-        }
-    }
+  const amount = Number.parseFloat(user.amount) || 0;
+  const balance = Number.parseFloat(user.balance) || 0;
+  elements.amountTotal.textContent = money(amount);
+  elements.balance.textContent = money(balance);
+  elements.amount.value = (amount + balance).toFixed(2);
+  elements.info.classList.add('visible');
+  elements.submit.disabled = false;
+  setStatus('');
+}
+
+async function loadUsers() {
+  elements.refresh.disabled = true;
+  elements.name.disabled = true;
+  elements.name.innerHTML = '<option value="">กำลังโหลดรายชื่อ...</option>';
+  setStatus('กำลังเชื่อมต่อและโหลดข้อมูลสมาชิก...');
+  try {
+    const response = await fetch(API_URL, { cache: 'no-store' });
+    if (!response.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ (' + response.status + ')');
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
+    users = data.filter(user => user && typeof user.name === 'string' && user.name.trim());
+    elements.name.innerHTML = '<option value="">เลือกสมาชิกที่ต้องการ</option>';
+    users.forEach(user => {
+      const option = document.createElement('option');
+      option.value = user.name;
+      option.textContent = user.name;
+      elements.name.appendChild(option);
+    });
+    elements.name.disabled = false;
+    setStatus(users.length ? 'โหลดรายชื่อสมาชิก ' + users.length + ' รายการเรียบร้อยแล้ว' : 'ยังไม่มีรายชื่อสมาชิกในระบบ');
+    if (!users.length) setStatus('ยังไม่มีรายชื่อสมาชิกในระบบ', 'error');
+  } catch (error) {
+    users = [];
+    elements.name.innerHTML = '<option value="">ไม่สามารถโหลดรายชื่อได้</option>';
+    setStatus(error.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่', 'error');
+  } finally {
+    elements.refresh.disabled = false;
+  }
+}
+
+async function submitPay() {
+  if (isSubmitting) return;
+  const name = elements.name.value;
+  const amount = Number(elements.amount.value);
+  const password = elements.pass.value;
+
+  if (!password.trim()) {
+    setStatus('กรุณากรอกรหัสผู้ดูแลก่อนดำเนินการ', 'error');
+    elements.pass.focus();
+    return;
+  }
+  if (!name) {
+    setStatus('กรุณาเลือกรายชื่อสมาชิก', 'error');
+    elements.name.focus();
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setStatus('กรุณากรอกจำนวนเงินที่มากกว่า 0.00 บาท', 'error');
+    elements.amount.focus();
+    return;
+  }
+
+  const confirmed = window.confirm('ยืนยันการหักเงิน\nสมาชิก: ' + name + '\nจำนวน: ' + money(amount) + ' บาท\n\nโปรดตรวจสอบข้อมูลก่อนยืนยัน');
+  if (!confirmed) return;
+
+  isSubmitting = true;
+  elements.submit.disabled = true;
+  elements.name.disabled = true;
+  elements.refresh.disabled = true;
+  elements.submit.innerHTML = '<span class="spinner" aria-hidden="true"></span> กำลังดำเนินการ...';
+  setStatus('กำลังส่งคำขอ กรุณาอย่าปิดหน้านี้');
+
+  try {
+    const params = new URLSearchParams({
+      action: 'admin_confirm',
+      password,
+      name,
+      pay_amount: amount.toFixed(2)
+    });
+    const response = await fetch(API_URL + '?' + params.toString(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด (' + response.status + ')');
+    const result = (await response.text()).trim();
+
+    if (result !== 'Success') throw new Error('ไม่สามารถบันทึกได้: ' + result);
+    setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
+    elements.pass.value = '';
+    await loadUsers();
+    elements.name.value = '';
+    updateUI('');
+    setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
+  } catch (error) {
+    setStatus(error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง', 'error');
+  } finally {
+    isSubmitting = false;
+    elements.submit.disabled = !elements.name.value;
+    elements.name.disabled = false;
+    elements.refresh.disabled = false;
+    elements.submit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> ยืนยันการหักเงิน';
+  }
+}
+
+elements.name.addEventListener('change', event => updateUI(event.target.value));
+elements.amount.addEventListener('input', () => {
+  elements.submit.disabled = !elements.name.value || !(Number(elements.amount.value) > 0);
+});
+elements.submit.addEventListener('click', submitPay);
+elements.refresh.addEventListener('click', loadUsers);
+document.getElementById('togglePassword').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const visible = elements.pass.type === 'password';
+  elements.pass.type = visible ? 'text' : 'password';
+  button.setAttribute('aria-pressed', String(visible));
+  button.setAttribute('aria-label', visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+});
+elements.pass.addEventListener('keydown', event => {
+  if (event.key === 'Enter') elements.name.focus();
+});
+elements.amount.addEventListener('keydown', event => {
+  if (event.key === 'Enter') submitPay();
+});
+
+loadUsers();
 </script>
-
 </body>
 </html>
