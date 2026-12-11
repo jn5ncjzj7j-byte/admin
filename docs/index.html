@@ -145,6 +145,7 @@ button:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
           <div class="status-label">สถานะการชำระ Netflix ทั้งบัญชี</div>
           <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
           <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
+          <div class="netflix-status-date" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
           <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
         </section>
         <div class="field">
@@ -225,6 +226,36 @@ const netflixPaidValue = document.getElementById('netflixPaidValue');
 const netflixPaidDate = document.getElementById('netflixPaidDate');
 const markNetflixPaidButton = document.getElementById('markNetflixPaid');
 
+function getBangkokMonthlyExpiry(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date).reduce((result, part) => {
+    if (part.type !== 'literal') result[part.type] = Number(part.value);
+    return result;
+  }, {});
+  const lastDay = new Date(Date.UTC(parts.year, parts.month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(parts.year, parts.month, Math.min(parts.day, lastDay), parts.hour - 7, parts.minute, parts.second));
+}
+
+function formatBangkokDateTime(date) {
+  return new Intl.DateTimeFormat('th-TH', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Bangkok'
+  }).format(date) + ' น.';
+}
+
 function renderNetflixStatus(data) {
   if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
   const paid = Number(data.paid) === 1;
@@ -233,25 +264,23 @@ function renderNetflixStatus(data) {
   markNetflixPaidButton.style.background = paid ? '#555' : 'var(--red)';
   netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
   netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
+  const netflixExpiryDate = document.getElementById('netflixExpiryDate');
   if (paid) {
     const paidAt = Number(data.paidAt);
     const paidDate = Number.isFinite(paidAt) && paidAt > 0 ? new Date(paidAt) : data.paidDate ? new Date(data.paidDate + 'T00:00:00+07:00') : null;
-    const formatted = paidDate && !Number.isNaN(paidDate.getTime())
-      ? new Intl.DateTimeFormat('th-TH', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-          timeZone: 'Asia/Bangkok'
-        }).format(paidDate)
+    netflixPaidDate.textContent = paidDate && !Number.isNaN(paidDate.getTime())
+      ? 'ชำระเมื่อ ' + formatBangkokDateTime(paidDate)
       : 'ไม่มีข้อมูลวันเวลาที่ชำระ';
-    netflixPaidDate.textContent = 'ชำระเมื่อ ' + formatted + ' น.';
     netflixPaidDate.style.display = '';
+    netflixExpiryDate.textContent = paidDate && !Number.isNaN(paidDate.getTime())
+      ? 'วันหมดอายุ Netflix: ' + formatBangkokDateTime(getBangkokMonthlyExpiry(paidDate))
+      : 'วันหมดอายุ Netflix: ไม่สามารถคำนวณได้';
+    netflixExpiryDate.style.display = '';
   } else {
     netflixPaidDate.textContent = '';
     netflixPaidDate.style.display = 'none';
+    netflixExpiryDate.textContent = '';
+    netflixExpiryDate.style.display = 'none';
   }
 }
 
