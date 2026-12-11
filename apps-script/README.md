@@ -1,21 +1,15 @@
-# Netflix account payment status
+# Netflix account and member payment API
 
-This folder contains the account-wide Netflix status module. It is not a replacement for the existing member-payment backend.
+`NetflixStatus.gs` now contains the complete combined Apps Script backend for the Admin API.
 
-## Important
+## API routes
 
-Do not replace the entire Apps Script project with `NetflixStatus.gs` if that project also handles member listing and `admin_confirm`. Doing so removes those member-payment routes.
+- No query parameters: returns an object containing both `members` and `netflix`.
+- `?action=status`: returns only the account-wide Netflix payment status.
+- `?action=admin_confirm&password=...&name=...&pay_amount=...`: preserves the existing member-payment deduction behavior.
+- POST with `action=mark_paid` and `password`: marks the Netflix account as paid and records the date.
 
-The deployed Admin Web App must keep one combined `doGet(e)` and one `doPost(e)`:
-
-- No query parameters: return both the member list and Netflix status.
-- `?action=status`: return only the Netflix status.
-- `?action=admin_confirm&password=...&name=...&pay_amount=...`: preserve the existing member-payment deduction behavior and return the existing `Success` response.
-- POST with `action=mark_paid` and `password`: set the account-wide status to paid and record the date.
-
-## Default response contract
-
-The Admin API root should return this shape:
+## Default response
 
 ```json
 {
@@ -34,8 +28,6 @@ The Admin API root should return this shape:
 }
 ```
 
-The admin website accepts both this combined response and the older member-array response during migration. The public website continues to use the separate member API for member details and the Admin API's `?action=status` route for the account-wide status.
-
 ## Spreadsheet
 
 Spreadsheet ID: `10Pr6-QCFxe9BoWp_B6KL0AQqr9Q2QG0kgjG9QGYZ7rs`
@@ -43,16 +35,15 @@ Spreadsheet ID: `10Pr6-QCFxe9BoWp_B6KL0AQqr9Q2QG0kgjG9QGYZ7rs`
 - `ชีต1`: member names in column A, monthly amount in column B, outstanding balance in column C.
 - `Netflix Status`: `A2` is `1` when the Netflix account is paid and `0` when unpaid; `B2` stores the last paid date.
 
-## Status module setup
+## Deployment
 
-The functions in `NetflixStatus.gs` provide the account-wide status helpers. Merge these helpers into the existing combined project without replacing its current member-payment functions. Keep only one `doGet(e)` and one `doPost(e)`, and route each action from those functions.
+1. Replace the Apps Script project's backend code with the complete contents of `NetflixStatus.gs`.
+2. Set `ADMIN_PASSWORD` to the same real admin password used by the admin website. Do not leave the example value if it is not your actual password.
+3. Set the Apps Script project time zone to `Asia/Bangkok`.
+4. Run `installNetflixResetTrigger` once and approve permissions.
+5. Deploy as a Web App, executing as you and allowing access to Anyone.
+6. Update the Admin and public websites with the deployed Web App URL if it changes.
 
-1. Set the Apps Script project time zone to `Asia/Bangkok`.
-2. In Project Settings → Script Properties, add `ADMIN_PASSWORD` with the same admin password used by the admin website.
-3. Run `installMonthlyResetTrigger` once and approve permissions.
-4. Deploy the combined project as a Web App, executing as you and allowing access to Anyone.
-5. Update both websites with the deployed Web App URL if it changes.
+The daily trigger resets only `Netflix Status!A2` to `0` after one calendar month. It preserves `Netflix Status!B2` as the last paid date. The status endpoint also checks expiry when requested.
 
-The daily trigger resets only `Netflix Status!A2` to `0` after one calendar month. It keeps `Netflix Status!B2` as the last paid date. The status endpoint also checks expiry when requested.
-
-The status module does not edit member balances in `ชีต1`.
+The monthly member rollover function `autoRolloverMonthly` is preserved. It moves each member's current amount in column B into their outstanding balance in column C, then resets column B to zero. It is not automatically scheduled by this script.
