@@ -433,7 +433,7 @@ async function markNetflixPaid() {
 }
 
 const money = value => {
-  const number = Number(value);
+  const number = Math.max(0, Number(value) || 0);
   return (Number.isFinite(number) ? number : 0).toLocaleString('th-TH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -468,8 +468,8 @@ function updateUI(name) {
     return;
   }
 
-  const amount = Number.parseFloat(user.amount) || 0;
-  const balance = Number.parseFloat(user.balance) || 0;
+  const amount = Math.max(0, Number.parseFloat(user.amount) || 0);
+  const balance = Math.max(0, Number.parseFloat(user.balance) || 0);
   elements.amountTotal.textContent = money(amount);
   elements.balance.textContent = money(balance);
   elements.amount.value = (amount + balance).toFixed(2);
