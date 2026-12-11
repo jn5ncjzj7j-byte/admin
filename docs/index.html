@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d18">
+<meta name="theme-color" content="#080808">
 <meta name="description" content="หน้าจัดการยอดเงินสมาชิก">
-<title>จัดการยอดเงิน · Admin</title>
+<title>Netflix · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
-  --bg: #090d18;
-  --surface: rgba(17, 24, 39, .88);
-  --surface-2: #151e30;
-  --surface-3: #1b2740;
-  --line: rgba(148, 163, 184, .15);
+  --bg: #080808;
+  --surface: rgba(20, 20, 20, .96);
+  --surface-2: #1b1b1b;
+  --surface-3: #242424;
+  --line: rgba(255, 255, 255, .12);
   --text: #f4f7ff;
-  --muted: #9aa8bd;
-  --accent: #8b9cff;
-  --accent-strong: #6d7ff2;
-  --green: #45d6a0;
-  --red: #ff7185;
+  --muted: #a3a3a3;
+  --accent: #e50914;
+  --accent-strong: #b20710;
+  --green: #46d369;
+  --red: #e50914;
   --shadow: 0 28px 90px rgba(0, 0, 0, .42);
 }
 * { box-sizing: border-box; }
@@ -36,9 +36,8 @@ body {
   color: var(--text);
   font-family: 'Kanit', sans-serif;
   background:
-    radial-gradient(ellipse at 12% 8%, rgba(91, 111, 255, .17), transparent 34%),
-    radial-gradient(ellipse at 88% 88%, rgba(37, 190, 160, .10), transparent 32%),
-    var(--bg);
+    radial-gradient(ellipse at 50% 0%, rgba(229, 9, 20, .16), transparent 42%),
+    linear-gradient(180deg, #111 0%, #080808 55%, #050505 100%);
 }
 button, input, select { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
@@ -57,11 +56,11 @@ button { -webkit-tap-highlight-color: transparent; }
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
-  border: 1px solid rgba(167, 180, 255, .26);
+  border: 1px solid rgba(229, 9, 20, .35);
   border-radius: 15px;
-  color: #dce2ff;
-  background: linear-gradient(145deg, #6478ef, #3544a5);
-  box-shadow: 0 8px 24px rgba(87, 105, 235, .28);
+  color: #fff;
+  background: linear-gradient(145deg, #e50914, #9f0710);
+  box-shadow: 0 8px 24px rgba(229, 9, 20, .28);
 }
 .brand-mark svg { width: 22px; height: 22px; }
 .brand-name { font-size: 16px; font-weight: 600; letter-spacing: .2px; }
@@ -73,15 +72,15 @@ button { -webkit-tap-highlight-color: transparent; }
   padding: 7px 11px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: #b9c7dc;
-  background: rgba(20, 29, 46, .65);
+  color: #d0d0d0;
+  background: rgba(25, 25, 25, .85);
   font-size: 11px;
   white-space: nowrap;
 }
 .secure-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(69,214,160,.65); }
 .card {
   overflow: hidden;
-  border: 1px solid rgba(153, 170, 205, .17);
+  border: 1px solid rgba(255, 255, 255, .12);
   border-radius: 26px;
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -91,13 +90,13 @@ button { -webkit-tap-highlight-color: transparent; }
   position: relative;
   padding: 30px 30px 25px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(115deg, rgba(88, 105, 226, .15), transparent 72%);
+  background: linear-gradient(115deg, rgba(229, 9, 20, .16), transparent 72%);
 }
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #aebaff;
+  color: #ff6670;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 1.5px;
@@ -120,11 +119,11 @@ label { color: #d7dfed; font-size: 13px; font-weight: 500; }
   border-radius: 13px;
   outline: none;
   color: var(--text);
-  background: rgba(7, 12, 23, .72);
+  background: rgba(8, 8, 8, .9);
   transition: border-color .2s, box-shadow .2s, background .2s;
 }
 .control::placeholder { color: #65738a; }
-.control:focus { border-color: rgba(139,156,255,.8); background: rgba(10,16,31,.96); box-shadow: 0 0 0 4px rgba(109,127,242,.13); }
+.control:focus { border-color: rgba(229,9,20,.8); background: #111; box-shadow: 0 0 0 4px rgba(229,9,20,.15); }
 select.control { appearance: none; padding-right: 45px; cursor: pointer; }
 .select-arrow {
   position: absolute;
@@ -161,7 +160,7 @@ select.control { appearance: none; padding-right: 45px; cursor: pointer; }
   gap: 6px;
   padding: 4px 0;
   border: 0;
-  color: #aebaff;
+  color: #ff6670;
   background: transparent;
   font-size: 12px;
   cursor: pointer;
@@ -172,25 +171,25 @@ select.control { appearance: none; padding-right: 45px; cursor: pointer; }
   display: none;
   margin: 4px 0 22px;
   padding: 18px;
-  border: 1px solid rgba(139,156,255,.22);
+  border: 1px solid rgba(229,9,20,.25);
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(87,103,211,.13), rgba(21,30,48,.7));
+  background: linear-gradient(135deg, rgba(229,9,20,.12), rgba(25,25,25,.88));
   animation: reveal .25s ease both;
 }
 .summary.visible { display: block; }
-.summary-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #c7d0ff; font-size: 12px; font-weight: 500; }
+.summary-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #ff9aa0; font-size: 12px; font-weight: 500; }
 .summary-title svg { width: 16px; height: 16px; }
 .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .metric {
   min-width: 0;
   padding: 13px;
-  border: 1px solid rgba(157,174,211,.11);
+  border: 1px solid rgba(255,255,255,.09);
   border-radius: 12px;
-  background: rgba(5,10,20,.32);
+  background: rgba(0,0,0,.3);
 }
 .metric-label { color: var(--muted); font-size: 11px; }
 .metric-value { overflow-wrap: anywhere; margin-top: 4px; color: #f4f7ff; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.metric-value.balance { color: #ff9aa9; }
+.metric-value.balance { color: #ff6670; }
 .currency { margin-left: 4px; color: #8c9ab1; font-size: 11px; font-weight: 400; }
 .amount-input { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .amount-note { margin-top: 7px; color: #8291a9; font-size: 11px; }
@@ -202,17 +201,17 @@ select.control { appearance: none; padding-right: 45px; cursor: pointer; }
   width: 100%;
   min-height: 56px;
   margin-top: 8px;
-  border: 1px solid rgba(201,207,255,.2);
+  border: 1px solid rgba(255,255,255,.12);
   border-radius: 14px;
   color: white;
-  background: linear-gradient(110deg, #7184f5, #5868d8);
-  box-shadow: 0 10px 26px rgba(82,101,225,.25);
+  background: linear-gradient(110deg, #f6121d, #b20710);
+  box-shadow: 0 10px 26px rgba(229,9,20,.24);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: transform .2s, filter .2s, box-shadow .2s;
 }
-.submit:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 13px 30px rgba(82,101,225,.34); transform: translateY(-1px); }
+.submit:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 13px 30px rgba(229,9,20,.34); transform: translateY(-1px); }
 .submit:active:not(:disabled) { transform: translateY(0); }
 .submit:disabled { opacity: .58; cursor: wait; box-shadow: none; }
 .submit svg { width: 19px; height: 19px; }
@@ -246,7 +245,7 @@ select.control { appearance: none; padding-right: 45px; cursor: pointer; }
 .spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-button:focus-visible { outline: 3px solid rgba(174,186,255,.8); outline-offset: 3px; }
+button:focus-visible { outline: 3px solid rgba(255,102,112,.85); outline-offset: 3px; }
 @media (max-width: 520px) {
   body { padding-left: 12px; padding-right: 12px; }
   .topbar { margin: 0 3px 14px; }
@@ -269,7 +268,7 @@ button:focus-visible { outline: 3px solid rgba(174,186,255,.8); outline-offset: 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12.1V21"/></svg>
       </div>
       <div>
-        <div class="brand-name">Admin Console</div>
+        <div class="brand-name">NETFLIX ADMIN</div>
         <div class="brand-caption">ระบบจัดการสมาชิก</div>
       </div>
     </div>
@@ -278,7 +277,7 @@ button:focus-visible { outline: 3px solid rgba(174,186,255,.8); outline-offset: 
 
   <section class="card" aria-labelledby="pageTitle">
     <div class="card-head">
-      <div class="eyebrow"><span></span> MEMBER MANAGEMENT</div>
+      <div class="eyebrow"><span></span> NETFLIX MEMBERSHIP</div>
       <h1 id="pageTitle">จัดการยอดเงิน</h1>
       <p class="subtitle">ตรวจสอบข้อมูลและยืนยันการหักยอดของสมาชิก</p>
     </div>
