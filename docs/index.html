@@ -584,7 +584,7 @@ loginForm.addEventListener('submit', async event => {
   const getScrollY = () => window.scrollY || document.documentElement.scrollTop || 0;
   const hideAnnouncement = () => {
     window.clearTimeout(hideTimer);
-    window.clearTimeout(showTimer);
+    window.cancelAnimationFrame(showTimer);
     announcement.classList.add('status-following');
     announcement.classList.remove('is-visible');
   };
