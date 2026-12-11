@@ -267,6 +267,16 @@ body.authenticated main{animation-delay:.12s}
 .control-wrap:has(.native-select-source)>.select-arrow,.select-wrap:has(.native-select-source)>.select-arrow{display:none}
 #infoBox.member-panel-change{animation:premium-enter .62s cubic-bezier(.16,1,.3,1) both}
 
+
+.status-dialog.is-closing[open]{animation:premium-dialog-out .38s cubic-bezier(.7,0,.84,0) both!important;pointer-events:none}
+.status-dialog.is-closing[open]::backdrop{animation:premium-backdrop-out .34s ease both!important}
+.status-dialog.is-closing[open] .status-panel,.status-dialog.is-closing[open] .netflix-account-status,.status-dialog.is-closing[open] .status-close{animation:premium-dialog-out .3s ease both!important;pointer-events:none}
+.custom-select{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important}
+.control-wrap>.custom-select{position:relative;z-index:12}
+.custom-select-trigger{display:flex!important;visibility:visible!important;opacity:1!important;min-height:49px;width:100%;font-family:inherit;font-size:14px}
+.custom-select.is-disabled .custom-select-trigger{opacity:.62!important}
+.custom-select-menu{z-index:10050!important}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing[open],.status-dialog.is-closing[open]::backdrop,.status-dialog.is-closing[open] .status-panel,.status-dialog.is-closing[open] .netflix-account-status,.status-dialog.is-closing[open] .status-close{animation:none!important}}
 </style>
 </head>
 <body>
