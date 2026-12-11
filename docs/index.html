@@ -139,6 +139,7 @@ body:not(.authenticated) .login-gate{display:grid}
 
 .status-following{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:50!important;margin:0!important;box-shadow:0 12px 35px #0009;transform:translateY(-110%);transition:transform .28s ease}
 .status-following.is-visible{transform:translateY(0)}
+.status-top-hidden{visibility:hidden!important;height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;border:0!important;overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.status-following{transition:none}}
 </style>
 </head>
@@ -578,20 +579,37 @@ loginForm.addEventListener('submit', async event => {
   const announcement = document.querySelector('.status-panel, .netflix-account-status');
   if (!announcement) return;
   let hideTimer;
-  const updateAnnouncement = () => {
+  const showForThreeSeconds = () => {
     window.clearTimeout(hideTimer);
-    if (window.scrollY <= 160) {
-      announcement.classList.remove('is-visible', 'status-following');
-      return;
+    announcement.classList.remove('status-top-hidden');
+    if (window.scrollY > 160) {
+      announcement.classList.add('status-following', 'is-visible');
+    } else {
+      announcement.classList.remove('status-following', 'is-visible');
     }
-    announcement.classList.add('status-following', 'is-visible');
     hideTimer = window.setTimeout(() => {
-      announcement.classList.remove('is-visible');
+      if (window.scrollY <= 160) {
+        announcement.classList.add('status-top-hidden');
+      } else {
+        announcement.classList.remove('is-visible');
+      }
     }, 3000);
   };
-  window.addEventListener('scroll', updateAnnouncement, { passive: true });
-  window.addEventListener('pageshow', updateAnnouncement);
-  updateAnnouncement();
+  let wasAtTop = window.scrollY <= 160;
+  const handleScroll = () => {
+    const atTop = window.scrollY <= 160;
+    if (atTop !== wasAtTop) {
+      wasAtTop = atTop;
+      showForThreeSeconds();
+      return;
+    }
+    if (!atTop) {
+      showForThreeSeconds();
+    }
+  };
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  window.addEventListener('pageshow', showForThreeSeconds);
+  showForThreeSeconds();
 })();
 </script>
 
