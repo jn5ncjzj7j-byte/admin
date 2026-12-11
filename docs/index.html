@@ -145,7 +145,7 @@ body:not(.authenticated) .login-gate{display:grid}
 </head>
 <body>
 <div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านเพื่อเข้าใช้งาน Admin Dashboard</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
-<section class="status-panel" aria-live="polite" role="status">
+<section class="status-panel status-following" aria-live="polite" role="status">
   <div class="status-label">ประกาศสถานะการชำระ Netflix ทั้งบัญชี</div>
   <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
   <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
@@ -576,55 +576,14 @@ loginForm.addEventListener('submit', async event => {
 
 <script>
 (() => {
-  const announcement = document.querySelector('.status-panel, .netflix-account-status');
+  const announcement = document.querySelector('.status-panel.status-following, .netflix-account-status.status-following');
   if (!announcement) return;
-  let lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-  let hideTimer = 0;
-  let showTimer = 0;
-  const getScrollY = () => window.scrollY || document.documentElement.scrollTop || 0;
-  const hideAnnouncement = () => {
-    window.clearTimeout(hideTimer);
-    window.cancelAnimationFrame(showTimer);
-    announcement.classList.add('status-following');
+  requestAnimationFrame(() => {
+    announcement.classList.add('is-visible');
+  });
+  window.setTimeout(() => {
     announcement.classList.remove('is-visible');
-  };
-  const showAnnouncement = () => {
-    window.clearTimeout(hideTimer);
-    window.clearTimeout(showTimer);
-    announcement.classList.add('status-following');
-    showTimer = window.requestAnimationFrame(() => {
-      announcement.classList.add('is-visible');
-    });
-    hideTimer = window.setTimeout(() => {
-      announcement.classList.remove('is-visible');
-    }, 3000);
-  };
-  const handleScroll = () => {
-    const currentScrollY = getScrollY();
-    const delta = currentScrollY - lastScrollY;
-    lastScrollY = currentScrollY;
-    if (currentScrollY <= 2) {
-      announcement.classList.remove('status-following', 'is-visible');
-      window.clearTimeout(hideTimer);
-      window.cancelAnimationFrame(showTimer);
-      return;
-    }
-    if (delta > 0) hideAnnouncement();
-    else if (delta < 0) showAnnouncement();
-  };
-  const resetScrollPosition = () => {
-    lastScrollY = getScrollY();
-    if (lastScrollY > 2) hideAnnouncement();
-    else {
-      announcement.classList.remove('status-following', 'is-visible');
-      window.clearTimeout(hideTimer);
-      window.cancelAnimationFrame(showTimer);
-    }
-  };
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  window.addEventListener('pageshow', resetScrollPosition);
-  window.addEventListener('load', resetScrollPosition);
-  resetScrollPosition();
+  }, 3000);
 })();
 </script>
 
