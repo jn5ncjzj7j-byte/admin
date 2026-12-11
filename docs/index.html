@@ -204,6 +204,28 @@ button:not(:disabled):active,.hero-button:active,.pay-button:active{transform:tr
 @media(max-width:600px){.hero-art{opacity:.32;right:-22%;width:78vw}.nav{backdrop-filter:blur(14px)}.status-open{box-shadow:0 5px 16px rgba(0,0,0,.2)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}[data-premium-reveal]{opacity:1;transform:none}}
 
+
+:root{--motion-fast:180ms;--motion-mid:360ms;--motion-slow:680ms;--motion-ease:cubic-bezier(.16,1,.3,1)}
+@keyframes premium-enter{0%{opacity:0;transform:translate3d(0,22px,0) scale(.975);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes premium-dialog-in{0%{opacity:0;transform:translate3d(0,28px,0) scale(.94);filter:blur(8px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes premium-backdrop-in{from{background:rgba(0,0,0,0);backdrop-filter:blur(0)}to{background:rgba(0,0,0,.76);backdrop-filter:blur(7px)}}
+@keyframes premium-change{0%{opacity:.35;transform:translateY(7px) scale(.985);filter:blur(3px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes premium-glint{0%{transform:translateX(-130%) skewX(-18deg);opacity:0}18%{opacity:.5}100%{transform:translateX(230%) skewX(-18deg);opacity:0}}
+@keyframes premium-status-pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,9,20,0)}50%{box-shadow:0 0 0 5px rgba(229,9,20,.08)}}
+[data-premium-reveal]{opacity:0;transform:translate3d(0,25px,0) scale(.985);filter:blur(4px);transition:opacity .75s var(--motion-ease),transform .75s var(--motion-ease),filter .75s var(--motion-ease)}
+[data-premium-reveal].premium-in{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+.panel:hover:after,.status-open:hover:after,.submit:hover:after,.pay-button:hover:after,.netflix-paid-button:hover:after{content:"";position:absolute;inset:-20% auto -20% -55%;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:premium-glint .85s var(--motion-ease) both}
+.status-dialog[open]{animation:premium-dialog-in .52s var(--motion-ease) both}
+.status-dialog[open]::backdrop{animation:premium-backdrop-in .38s ease both}
+.status-dialog .status-panel,.status-dialog .netflix-account-status{animation:premium-enter .65s var(--motion-ease) both}
+.status-dialog .status-close{animation:premium-enter .7s var(--motion-ease) .08s both}
+.result.visible,.summary.visible{animation:premium-enter .62s var(--motion-ease) both}
+.status.show{animation:premium-enter .38s var(--motion-ease) both}
+.premium-value-change{animation:premium-change .48s var(--motion-ease) both}
+.panel,.metric,.info-tile,.status-open,.submit,.pay-button,.netflix-paid-button,.status-close{transition-timing-function:var(--motion-ease)}
+.status-open:focus-visible,.submit:focus-visible,.pay-button:focus-visible{animation:premium-status-pulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){[data-premium-reveal]{opacity:1;transform:none;filter:none;transition:none}.status-dialog[open],.status-dialog[open]::backdrop,.status-dialog .status-panel,.status-dialog .netflix-account-status,.status-dialog .status-close,.result.visible,.summary.visible,.status.show,.premium-value-change{animation:none!important}}
+
 </style>
 </head>
 <body>
