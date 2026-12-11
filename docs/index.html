@@ -579,37 +579,34 @@ loginForm.addEventListener('submit', async event => {
   const announcement = document.querySelector('.status-panel, .netflix-account-status');
   if (!announcement) return;
   let hideTimer;
-  const showForThreeSeconds = () => {
+  let lastScrollY = window.scrollY;
+  const hideAnnouncement = () => {
+    window.clearTimeout(hideTimer);
+    announcement.classList.remove('is-visible');
+    announcement.classList.add('status-top-hidden');
+  };
+  const showAnnouncement = () => {
     window.clearTimeout(hideTimer);
     announcement.classList.remove('status-top-hidden');
-    if (window.scrollY > 160) {
-      announcement.classList.add('status-following', 'is-visible');
-    } else {
-      announcement.classList.remove('status-following', 'is-visible');
-    }
+    announcement.classList.add('status-following', 'is-visible');
     hideTimer = window.setTimeout(() => {
-      if (window.scrollY <= 160) {
-        announcement.classList.add('status-top-hidden');
-      } else {
-        announcement.classList.remove('is-visible');
-      }
+      announcement.classList.remove('is-visible');
+      announcement.classList.add('status-top-hidden');
     }, 3000);
   };
-  let wasAtTop = window.scrollY <= 160;
   const handleScroll = () => {
-    const atTop = window.scrollY <= 160;
-    if (atTop !== wasAtTop) {
-      wasAtTop = atTop;
-      showForThreeSeconds();
-      return;
-    }
-    if (!atTop) {
-      showForThreeSeconds();
+    const currentScrollY = window.scrollY;
+    const movingUp = currentScrollY < lastScrollY - 2;
+    const movingDown = currentScrollY > lastScrollY + 2;
+    lastScrollY = currentScrollY;
+    if (movingDown) {
+      hideAnnouncement();
+    } else if (movingUp) {
+      showAnnouncement();
     }
   };
   window.addEventListener('scroll', handleScroll, { passive: true });
-  window.addEventListener('pageshow', showForThreeSeconds);
-  showForThreeSeconds();
+  if (window.scrollY > 160) hideAnnouncement();
 })();
 </script>
 
