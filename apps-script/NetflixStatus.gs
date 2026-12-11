@@ -80,6 +80,28 @@ function doGet(e) {
 function doPost(e) {
   var action = e && e.parameter ? e.parameter.action || "" : "";
 
+  if (action === "mark_unpaid") {
+    if (e.parameter.password !== ADMIN_PASSWORD) {
+      return jsonOutput({ success: false, error: "Unauthorized" });
+    }
+
+    var unpaidLock = LockService.getScriptLock();
+    unpaidLock.waitLock(10000);
+
+    try {
+      var unpaidSheet = getStatusSheet();
+      unpaidSheet.getRange("A2").setValue(0);
+
+      return jsonOutput({
+        success: true,
+        paid: 0,
+        paidDate: unpaidSheet.getRange("B2").getDisplayValue()
+      });
+    } finally {
+      unpaidLock.releaseLock();
+    }
+  }
+
   if (action === "mark_paid") {
     if (e.parameter.password !== ADMIN_PASSWORD) {
       return jsonOutput({ success: false, error: "Unauthorized" });
@@ -98,7 +120,8 @@ function doPost(e) {
       return jsonOutput({
         success: true,
         paid: 1,
-        paidDate: Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd")
+        paidDate: Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd"),
+        paidAt: now.getTime()
       });
     } finally {
       lock.releaseLock();
@@ -128,7 +151,8 @@ function getNetflixStatusData() {
       paid: paid,
       paidDate: paidDate instanceof Date
         ? Utilities.formatDate(paidDate, Session.getScriptTimeZone(), "yyyy-MM-dd")
-        : ""
+        : "",
+      paidAt: paidDate instanceof Date ? paidDate.getTime() : null
     };
   } finally {
     lock.releaseLock();
