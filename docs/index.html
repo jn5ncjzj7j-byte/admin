@@ -252,6 +252,8 @@ button:not(:disabled):active,.hero-button:active,.pay-button:active{transform:tr
 .custom-select-menu::-webkit-scrollbar-thumb{border-radius:8px;background:#555}
 @media(prefers-reduced-motion:reduce){.status-dialog.is-closing,.status-dialog.is-closing::backdrop,.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close,.custom-select-menu.is-visible,.custom-select-menu.is-hiding{animation:none!important}.custom-select-trigger,.custom-select-chevron,.custom-select-option{transition:none}}
 
+
+.control-wrap:has(.native-select-source)>.select-arrow,.select-wrap:has(.native-select-source)>.select-arrow{display:none}
 </style>
 </head>
 <body>
@@ -693,10 +695,6 @@ loginForm.addEventListener('submit', async event => {
   if (!dialog || !openButton || !closeButton) return;
   openButton.addEventListener('click', () => {
     if (!dialog.open) dialog.showModal();
-  });
-  closeButton.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
   });
 })();
 </script>
