@@ -973,12 +973,13 @@ loginForm.addEventListener('submit', event => {
     const selectedIndex = () => Math.max(0,select.selectedIndex);
     const sync = () => {
       const current = options()[selectedIndex()];
-      label.textContent = current ? current.textContent : 'เลือกข้อมูล';
-      wrapper.classList.toggle('is-placeholder',!current || current.value === '');
+      const hasSelection = current && current.value !== '' && !current.disabled && !current.hidden;
+      label.textContent = hasSelection ? current.textContent : (select.getAttribute('data-placeholder') || 'เลือกชื่อสมาชิก');
+      wrapper.classList.toggle('is-placeholder',!hasSelection);
       trigger.disabled = select.disabled;
       wrapper.classList.toggle('is-disabled',select.disabled);
       menu.replaceChildren();
-      const available = options().filter(option => !option.hidden && option.value !== '');
+      const available = options().filter(option => !option.hidden && !option.disabled && option.value !== '' && option.dataset.placeholder !== 'true');
       if (!available.length) {
         const empty = document.createElement('div');
         empty.className = 'custom-select-empty';
