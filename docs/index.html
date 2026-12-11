@@ -838,40 +838,6 @@ loginForm.addEventListener('submit', event => {
 
 </script>
 
-<script>
-(() => {
-  const dialog = document.getElementById('statusDialog');
-  const openButton = document.querySelector('[data-open-status]');
-  const closeButton = document.querySelector('[data-close-status]');
-  if (!dialog || !openButton || !closeButton) return;
-  openButton.addEventListener('click', event => {
-    event.preventDefault();
-    if (dialog.open) return;
-    dialog.getAnimations({subtree:true}).forEach(animation => animation.cancel());
-    dialog.classList.remove('is-closing');
-    dialog.style.opacity = '';
-    dialog.style.transform = '';
-    dialog.dataset.openedAt = String(Date.now());
-    dialog.showModal();
-    const panel = dialog.querySelector('.status-panel,.netflix-account-status');
-    const close = dialog.querySelector('[data-close-status]');
-    const animations = [
-      dialog.animate(
-        [{opacity:0,transform:'translate3d(0,16px,0) scale(.96)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],
-        {duration:360,easing:'cubic-bezier(.2,.8,.2,1)'}
-      )
-    ];
-    if (panel) animations.push(panel.animate(
-      [{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],
-      {duration:420,easing:'cubic-bezier(.2,.8,.2,1)'}
-    ));
-    if (close) animations.push(close.animate(
-      [{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],
-      {duration:380,easing:'ease-out'}
-    ));
-  });
-})();
-</script>
 
 <script>
 (() => {
@@ -893,56 +859,32 @@ loginForm.addEventListener('submit', event => {
     }, {threshold:0.12,rootMargin:'0px 0px -35px 0px'});
     revealItems.forEach(element => observer.observe(element));
   }
-  if (reduceMotion || !window.matchMedi<script>
+})();
+</script>
+
+<script>
 (() => {
   const dialog = document.getElementById('statusDialog');
-  if (!dialog) return;
-  const closeStatus = () => {
-    if (!dialog.open) return;
-    dialog.getAnimations({subtree:true}).forEach(animation => animation.cancel());
-    dialog.classList.remove('is-closing');
-    dialog.close();
-  };
-  const closeButton = dialog.querySelector('[data-close-status]');
-  if (closeButton) closeButton.addEventListener('click',event => {
+  const openButton = document.querySelector('[data-open-status]');
+  const closeButton = dialog && dialog.querySelector('[data-close-status]');
+  if (!dialog || !openButton || !closeButton) return;
+
+  openButton.addEventListener('click', event => {
     event.preventDefault();
-    closeStatus();
+    if (!dialog.open) dialog.showModal();
   });
-  dialog.addEventListener('cancel',event => {
+
+  closeButton.addEventListener('click', event => {
     event.preventDefault();
-    closeStatus();
-  });
-  dialog.addEventListener('click',event => {
-    if (event.target === dialog) closeStatus();
-  });
-  dialog.addEventListener('close',() => {
-    dialog.classList.remove('is-closing');
-  });
-})();
-</script>],
-      {duration:240,easing:'ease-in',fill:'forwards'}
-    ));
-    await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
-    animations.forEach(animation => animation.cancel());
     if (dialog.open) dialog.close();
+  });
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && dialog.open) dialog.close();
+  });
+
+  dialog.addEventListener('close', () => {
     dialog.classList.remove('is-closing');
-    closing = false;
-  };
-  const closeButton = dialog.querySelector('[data-close-status]');
-  if (closeButton) closeButton.addEventListener('click',event => {
-    event.preventDefault();
-    closeAnimated();
-  });
-  dialog.addEventListener('cancel',event => {
-    event.preventDefault();
-    closeAnimated();
-  });
-  dialog.addEventListener('click',event => {
-    if (event.target === dialog) closeAnimated();
-  });
-  dialog.addEventListener('close',() => {
-    dialog.classList.remove('is-closing');
-    closing = false;
   });
 })();
 </script>
