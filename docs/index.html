@@ -177,6 +177,7 @@ const STATUS_API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0y
 
 let users = [];
 let isSubmitting = false;
+let netflixIsPaid = false;
 
 const elements = {
   pass: document.getElementById('pass'),
@@ -198,6 +199,9 @@ const markNetflixPaidButton = document.getElementById('markNetflixPaid');
 function renderNetflixStatus(data) {
   if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
   const paid = Number(data.paid) === 1;
+  netflixIsPaid = paid;
+  markNetflixPaidButton.textContent = paid ? 'ทำเครื่องหมายว่ายังไม่จ่าย' : 'ทำเครื่องหมายว่าจ่ายแล้ว';
+  markNetflixPaidButton.style.background = paid ? '#555' : 'var(--red)';
   netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
   netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
   netflixPaidDate.textContent = 'วันที่ชำระล่าสุด: ' + (data.paidDate || 'ยังไม่มีข้อมูล');
@@ -222,25 +226,29 @@ async function markNetflixPaid() {
     elements.pass.focus();
     return;
   }
-  if (!window.confirm('ยืนยันว่าได้ชำระค่า Netflix สำหรับทั้งบัญชีแล้วใช่หรือไม่?')) return;
+  const action = netflixIsPaid ? 'mark_unpaid' : 'mark_paid';
+  const confirmText = netflixIsPaid
+    ? 'ยืนยันเปลี่ยนสถานะ Netflix ทั้งบัญชีเป็นยังไม่จ่ายใช่หรือไม่?'
+    : 'ยืนยันว่าได้ชำระค่า Netflix สำหรับทั้งบัญชีแล้วใช่หรือไม่?';
+  if (!window.confirm(confirmText)) return;
   markNetflixPaidButton.disabled = true;
   markNetflixPaidButton.textContent = 'กำลังบันทึก...';
   try {
     const response = await fetch(STATUS_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: new URLSearchParams({ action: 'mark_paid', password })
+      body: new URLSearchParams({ action, password })
     });
     if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด');
     const result = await response.json();
     if (!result || result.success !== true) throw new Error(result && result.error ? result.error : 'บันทึกสถานะไม่สำเร็จ');
-    setStatus('บันทึกสถานะ Netflix เป็นจ่ายแล้วเรียบร้อย', 'success');
+    setStatus(netflixIsPaid ? 'เปลี่ยนสถานะ Netflix เป็นยังไม่จ่ายเรียบร้อยแล้ว' : 'บันทึกสถานะ Netflix เป็นจ่ายแล้วเรียบร้อย', 'success');
     await loadNetflixStatus();
   } catch (error) {
     setStatus(error.message || 'ไม่สามารถบันทึกสถานะ Netflix ได้', 'error');
+    markNetflixPaidButton.textContent = netflixIsPaid ? 'ทำเครื่องหมายว่ายังไม่จ่าย' : 'ทำเครื่องหมายว่าจ่ายแล้ว';
   } finally {
     markNetflixPaidButton.disabled = false;
-    markNetflixPaidButton.textContent = 'ทำเครื่องหมายว่าจ่ายแล้ว';
   }
 }
 
