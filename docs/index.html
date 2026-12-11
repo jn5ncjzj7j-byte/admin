@@ -4,361 +4,173 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
-<meta name="description" content="หน้าจัดการยอดเงินสมาชิก">
+<meta name="description" content="Netflix membership administration">
 <title>Netflix · Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #080808;
-  --surface: rgba(20, 20, 20, .96);
-  --surface-2: #1b1b1b;
-  --surface-3: #242424;
-  --line: rgba(255, 255, 255, .12);
-  --text: #f4f7ff;
-  --muted: #a3a3a3;
-  --accent: #e50914;
-  --accent-strong: #b20710;
-  --green: #46d369;
-  --red: #e50914;
-  --shadow: 0 28px 90px rgba(0, 0, 0, .42);
-}
-* { box-sizing: border-box; }
-html { min-height: 100%; background: var(--bg); }
-body {
-  min-height: 100vh;
-  margin: 0;
-  padding: max(22px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
-  display: grid;
-  place-items: center;
-  color: var(--text);
-  font-family: 'Kanit', sans-serif;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(229, 9, 20, .16), transparent 42%),
-    linear-gradient(180deg, #111 0%, #080808 55%, #050505 100%);
-}
-button, input, select { font: inherit; }
-button { -webkit-tap-highlight-color: transparent; }
-.shell { width: min(100%, 620px); }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 0 4px 18px;
-}
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  border: 1px solid rgba(229, 9, 20, .35);
-  border-radius: 15px;
-  color: #fff;
-  background: linear-gradient(145deg, #e50914, #9f0710);
-  box-shadow: 0 8px 24px rgba(229, 9, 20, .28);
-}
-.brand-mark svg { width: 22px; height: 22px; }
-.brand-name { font-size: 16px; font-weight: 600; letter-spacing: .2px; }
-.brand-caption { color: var(--muted); font-size: 12px; margin-top: -2px; }
-.secure-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: #d0d0d0;
-  background: rgba(25, 25, 25, .85);
-  font-size: 11px;
-  white-space: nowrap;
-}
-.secure-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(69,214,160,.65); }
-.card {
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 26px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(24px);
-}
-.card-head {
-  position: relative;
-  padding: 30px 30px 25px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(115deg, rgba(229, 9, 20, .16), transparent 72%);
-}
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #ff6670;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-.eyebrow span { width: 19px; height: 1px; background: var(--accent); }
-h1 { margin: 9px 0 4px; font-size: clamp(25px, 5vw, 32px); line-height: 1.25; font-weight: 600; letter-spacing: -.4px; }
-.subtitle { margin: 0; color: var(--muted); font-size: 13px; font-weight: 300; }
-.card-body { padding: 26px 30px 30px; }
-.field { margin-bottom: 20px; }
-.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
-label { color: #d7dfed; font-size: 13px; font-weight: 500; }
-.field-hint { color: #7f8da4; font-size: 11px; }
-.control-wrap { position: relative; }
-.control {
-  width: 100%;
-  min-height: 52px;
-  padding: 13px 15px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  outline: none;
-  color: var(--text);
-  background: rgba(8, 8, 8, .9);
-  transition: border-color .2s, box-shadow .2s, background .2s;
-}
-.control::placeholder { color: #65738a; }
-.control:focus { border-color: rgba(229,9,20,.8); background: #111; box-shadow: 0 0 0 4px rgba(229,9,20,.15); }
-select.control { appearance: none; padding-right: 45px; cursor: pointer; }
-.select-arrow {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  width: 16px;
-  height: 16px;
-  color: #8796b1;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-.password-toggle {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 10px;
-  color: #9aa8bd;
-  background: transparent;
-  cursor: pointer;
-  transform: translateY(-50%);
-}
-.password-toggle:hover { color: white; background: rgba(255,255,255,.06); }
-.password-toggle svg { width: 18px; height: 18px; }
-.password-input { padding-right: 54px; }
-.inline-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.text-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  border: 0;
-  color: #ff6670;
-  background: transparent;
-  font-size: 12px;
-  cursor: pointer;
-}
-.text-button:disabled { opacity: .45; cursor: wait; }
-.text-button svg { width: 14px; height: 14px; }
-.summary {
-  display: none;
-  margin: 4px 0 22px;
-  padding: 18px;
-  border: 1px solid rgba(229,9,20,.25);
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(229,9,20,.12), rgba(25,25,25,.88));
-  animation: reveal .25s ease both;
-}
-.summary.visible { display: block; }
-.summary-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #ff9aa0; font-size: 12px; font-weight: 500; }
-.summary-title svg { width: 16px; height: 16px; }
-.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.metric {
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 12px;
-  background: rgba(0,0,0,.3);
-}
-.metric-label { color: var(--muted); font-size: 11px; }
-.metric-value { overflow-wrap: anywhere; margin-top: 4px; color: #f4f7ff; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.metric-value.balance { color: #ff6670; }
-.currency { margin-left: 4px; color: #8c9ab1; font-size: 11px; font-weight: 400; }
-.amount-input { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.amount-note { margin-top: 7px; color: #8291a9; font-size: 11px; }
-.submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 56px;
-  margin-top: 8px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 14px;
-  color: white;
-  background: linear-gradient(110deg, #f6121d, #b20710);
-  box-shadow: 0 10px 26px rgba(229,9,20,.24);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform .2s, filter .2s, box-shadow .2s;
-}
-.submit:hover:not(:disabled) { filter: brightness(1.09); box-shadow: 0 13px 30px rgba(229,9,20,.34); transform: translateY(-1px); }
-.submit:active:not(:disabled) { transform: translateY(0); }
-.submit:disabled { opacity: .58; cursor: wait; box-shadow: none; }
-.submit svg { width: 19px; height: 19px; }
-.status {
-  display: none;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 17px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  color: #c8d3e5;
-  background: rgba(8,14,25,.65);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.status.show { display: flex; }
-.status.success { border-color: rgba(69,214,160,.24); color: #a7f0d3; background: rgba(26,104,78,.12); }
-.status.error { border-color: rgba(255,113,133,.25); color: #ffb1bc; background: rgba(130,36,54,.12); }
-.status svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 1px; }
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 17px 12px 0;
-  color: #6f7e94;
-  font-size: 11px;
-}
-.footer svg { width: 13px; height: 13px; }
-.spinner { width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-button:focus-visible { outline: 3px solid rgba(255,102,112,.85); outline-offset: 3px; }
-@media (max-width: 520px) {
-  body { padding-left: 12px; padding-right: 12px; }
-  .topbar { margin: 0 3px 14px; }
-  .card { border-radius: 21px; }
-  .card-head { padding: 25px 21px 21px; }
-  .card-body { padding: 22px 21px 24px; }
-  .secure-tag { padding: 6px 9px; font-size: 10px; }
-  .brand-mark { width: 40px; height: 40px; border-radius: 13px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-.netflix-status-panel{margin:0 0 24px;padding:17px;border:1px solid rgba(229,9,20,.28);border-radius:16px;background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(25,25,25,.88))}
-.netflix-status-title{color:#ff9aa0;font-size:13px;font-weight:500}
-.netflix-status-value{font-size:19px;font-weight:600;margin-top:5px}
-.netflix-status-value.paid{color:#46d369}
-.netflix-status-value.unpaid{color:#ff6670}
-.netflix-status-date{color:#a3a3a3;font-size:11px;margin-top:3px}
-.netflix-paid-button{width:100%;min-height:46px;margin-top:13px;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:white;background:linear-gradient(110deg,#e50914,#b20710);font-weight:600;cursor:pointer}
+:root{color-scheme:dark;--bg:#080808;--panel:#181818;--panel2:#222;--line:rgba(255,255,255,.1);--text:#f5f5f1;--muted:#aaa;--red:#e50914;--green:#46d369}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Kanit,sans-serif;background:#080808}
+button,input,select{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.nav{height:76px;padding:0 max(5vw,22px);display:flex;align-items:center;gap:34px;background:linear-gradient(180deg,rgba(0,0,0,.96),rgba(0,0,0,.72));position:relative;z-index:2}
+.logo{font-family:Arial,sans-serif;font-size:34px;font-weight:900;letter-spacing:-3px;color:var(--red);text-shadow:0 2px 16px #e5091455}
+.nav-title{font-size:15px;color:#eee;font-weight:500}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;color:#ccc;font-size:12px}
+.avatar{width:31px;height:31px;border-radius:5px;background:linear-gradient(135deg,#e50914,#65050a);display:grid;place-items:center;font-weight:700}
+.hero{min-height:390px;padding:54px max(5vw,22px) 72px;position:relative;overflow:hidden;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,.94) 35%,rgba(8,8,8,.25) 100%),linear-gradient(0deg,#080808 0%,transparent 65%),radial-gradient(ellipse at 78% 35%,#7c0710 0%,#35070b 25%,#141010 54%,#080808 78%)}
+.hero:before{content:"N";position:absolute;right:9%;top:-105px;font-family:Arial,sans-serif;font-size:510px;line-height:1;font-weight:900;letter-spacing:-45px;color:rgba(229,9,20,.13);transform:scaleX(.78);pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:690px}
+.kicker{display:flex;align-items:center;gap:9px;color:#ff6871;font-size:11px;letter-spacing:2px;font-weight:600}
+.kicker:before{content:"";height:2px;width:25px;background:var(--red)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:15px 0 12px;font-weight:700;letter-spacing:-1px}
+.hero p{max-width:520px;margin:0;color:#c4c4c4;font-size:15px;line-height:1.8;font-weight:300}
+.hero-meta{display:flex;gap:10px;align-items:center;margin-top:23px;color:#ddd;font-size:12px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #46d369}
+main{width:min(1180px,calc(100% - 44px));margin:-35px auto 0;position:relative;z-index:1;padding-bottom:60px}
+.section-heading{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:20px;font-weight:600}
+.section-heading:before{content:"";width:4px;height:22px;background:var(--red);border-radius:4px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#202020,#141414);box-shadow:0 18px 50px #0007;overflow:hidden}
+.panel-head{padding:21px 23px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-size:16px;font-weight:600}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.panel-body{padding:22px 23px 24px}
+.status-panel{margin-bottom:19px;padding:19px;border-radius:7px;background:linear-gradient(110deg,#33090d,#1b1112 72%,#171717);border:1px solid #e509143d}
+.status-label{font-size:12px;color:#d7b7b9}
+.netflix-status-value{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:.1px}
+.netflix-status-value.paid{color:var(--green)}
+.netflix-status-value.unpaid{color:#ff626b}
+.netflix-status-date{font-size:11px;color:#aaa;margin-top:3px}
+.netflix-paid-button{margin-top:14px;width:100%;height:43px;border:0;border-radius:4px;background:var(--red);color:white;font-weight:600;cursor:pointer;transition:filter .2s}
+.netflix-paid-button:hover{filter:brightness(1.15)}
 .netflix-paid-button:disabled{opacity:.55;cursor:wait}
+.field{margin:0 0 18px}
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+label{font-size:13px;color:#e5e5e5;font-weight:500}
+.field-hint,.amount-note{font-size:11px;color:#888}
+.control-wrap{position:relative}
+.control{width:100%;height:49px;padding:11px 14px;border:1px solid #444;border-radius:4px;outline:none;color:#fff;background:#101010;transition:border .18s,box-shadow .18s}
+.control:focus{border-color:#e50914;box-shadow:0 0 0 2px #e5091428}
+.control::placeholder{color:#777}
+select.control{appearance:none;padding-right:40px}
+.select-arrow{position:absolute;right:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:#aaa}
+.password-input{padding-right:52px}
+.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#aaa;display:grid;place-items:center;cursor:pointer}
+.password-toggle svg{width:18px;height:18px}
+.text-button{border:0;background:transparent;color:#ff737a;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.text-button svg{width:14px;height:14px}
+.text-button:disabled{opacity:.5;cursor:wait}
+.summary{display:none;margin:0 0 19px;padding:16px;border:1px solid #ffffff18;border-radius:6px;background:#101010}
+.summary.visible{display:block;animation:appear .2s ease}
+.summary-title{font-size:12px;color:#ff8b91;margin-bottom:12px}
+.summary-title svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{padding:13px;border-radius:5px;background:#202020}
+.metric-label{font-size:11px;color:#999}
+.metric-value{font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-value.balance{color:#ff777e}
+.currency{font-size:10px;color:#999;margin-left:5px;font-weight:400}
+.amount-input{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.amount-note{margin-top:7px}
+.submit{width:100%;height:51px;border:0;border-radius:4px;background:var(--red);color:white;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 7px 20px #e5091433;transition:filter .2s,transform .2s}
+.submit:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.submit:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.submit svg{width:18px;height:18px}
+.status{display:none;align-items:flex-start;gap:9px;margin-top:15px;padding:12px;border-radius:5px;background:#202020;border:1px solid var(--line);font-size:12px;line-height:1.6;color:#ddd}
+.status.show{display:flex}
+.status.success{color:#a7f0c2;border-color:#46d36955;background:#102219}
+.status.error{color:#ffb4b8;border-color:#e5091455;background:#281114}
+.status svg{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+.side-note{padding:22px}
+.side-art{height:142px;border-radius:5px;position:relative;overflow:hidden;background:linear-gradient(115deg,#26080b,#6f0810 48%,#17090b);display:flex;align-items:center;padding:22px;margin-bottom:18px}
+.side-art:after{content:"N";position:absolute;right:18px;top:-53px;font-family:Arial,sans-serif;font-weight:900;font-size:230px;line-height:1;color:#ffffff12}
+.side-art-copy{position:relative;z-index:1}
+.side-art-copy strong{display:block;font-size:22px}
+.side-art-copy span{font-size:11px;color:#e5bfc1}
+.info-row{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff12}
+.info-row:last-child{border:0}
+.info-icon{width:34px;height:34px;flex:0 0 auto;border-radius:5px;background:#ffffff0d;display:grid;place-items:center;color:#ff737a}
+.info-icon svg{width:17px;height:17px}
+.info-copy strong{font-size:12px;display:block;font-weight:500}
+.info-copy span{font-size:11px;color:#999;line-height:1.5;display:block;margin-top:2px}
+.footer{text-align:center;color:#777;font-size:11px;padding:23px 10px 0}
+.spinner{width:17px;height:17px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+button:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
+@media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.hero{min-height:350px}.hero:before{right:-8%;font-size:420px}main{margin-top:-28px}}
+@media(max-width:520px){.nav{height:64px;padding:0 17px;gap:17px}.logo{font-size:30px}.nav-title{font-size:13px}.nav-right{font-size:0}.hero{min-height:320px;padding:42px 22px 65px}.hero p{font-size:13px}main{width:calc(100% - 26px)}.panel-head{padding:18px}.panel-body{padding:17px}.side-note{padding:17px}.section-heading{font-size:18px}.metric-value{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<main class="shell">
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4.3 7.7 7.7 4.4 7.7-4.4M12 12.1V21"/></svg>
-      </div>
-      <div>
-        <div class="brand-name">NETFLIX ADMIN</div>
-        <div class="brand-caption">ระบบจัดการสมาชิก</div>
-      </div>
-    </div>
-    <div class="secure-tag"><span class="secure-dot"></span> Secure access</div>
-  </header>
-
-  <section class="card" aria-labelledby="pageTitle">
-    <div class="card-head">
-      <div class="eyebrow"><span></span> NETFLIX MEMBERSHIP</div>
-      <h1 id="pageTitle">จัดการยอดเงิน</h1>
-      <p class="subtitle">ตรวจสอบข้อมูลและยืนยันการหักยอดของสมาชิก</p>
-    </div>
-    <div class="card-body">
-      <section class="netflix-status-panel" aria-live="polite">
-        <div class="netflix-status-title">สถานะการชำระ Netflix ทั้งบัญชี</div>
-        <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
-        <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
-        <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
-      </section>
-      <div class="field">
-        <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
-        <div class="control-wrap">
-          <input class="control password-input" type="password" id="pass" placeholder="กรอกรหัสผู้ดูแล" autocomplete="current-password">
-          <button class="password-toggle" id="togglePassword" type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="label-row">
-          <label for="nameSelect">เลือกรายชื่อสมาชิก</label>
-          <button class="text-button" id="refreshButton" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
-            โหลดรายชื่อใหม่
-          </button>
-        </div>
-        <div class="control-wrap">
-          <select class="control" id="nameSelect" disabled>
-            <option value="">กำลังโหลดรายชื่อ...</option>
-          </select>
-          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </div>
-      </div>
-
-      <section class="summary" id="infoBox" aria-live="polite">
-        <div class="summary-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg>
-          สรุปยอดของสมาชิก
-        </div>
-        <div class="metric-grid">
-          <div class="metric">
-            <div class="metric-label">ยอดเดือนนี้</div>
-            <div class="metric-value" id="txtAmt">0.00<span class="currency">THB</span></div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">ยอดค้างชำระ</div>
-            <div class="metric-value balance" id="txtBal">0.00<span class="currency">THB</span></div>
+<header class="nav">
+  <div class="logo">N</div>
+  <div class="nav-title">ADMIN</div>
+  <div class="nav-right"><span>ระบบจัดการสมาชิก</span><div class="avatar">A</div></div>
+</header>
+<section class="hero">
+  <div class="hero-content">
+    <div class="kicker">NETFLIX MEMBERSHIP CONTROL</div>
+    <h1>จัดการสมาชิก<br>ได้ในที่เดียว</h1>
+    <p>ศูนย์ควบคุมสำหรับตรวจสอบยอดสมาชิก บันทึกการชำระเงิน และติดตามสถานะบัญชี Netflix</p>
+    <div class="hero-meta"><span class="live-dot"></span><span>ระบบจัดการสมาชิก</span><span>•</span><span>ADMIN DASHBOARD</span></div>
+  </div>
+</section>
+<main>
+  <h2 class="section-heading">ภาพรวมและจัดการยอด</h2>
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-head"><div><div class="panel-title">จัดการการชำระเงิน</div><div class="panel-sub">ตรวจสอบและยืนยันรายการสมาชิก</div></div><div class="kicker">ADMIN</div></div>
+      <div class="panel-body">
+        <section class="status-panel" aria-live="polite">
+          <div class="status-label">สถานะการชำระ Netflix ทั้งบัญชี</div>
+          <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
+          <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
+          <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
+        </section>
+        <div class="field">
+          <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
+          <div class="control-wrap">
+            <input class="control password-input" type="password" id="pass" placeholder="กรอกรหัสผู้ดูแล" autocomplete="current-password">
+            <button class="password-toggle" id="togglePassword" type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
           </div>
         </div>
-      </section>
-
-      <div class="field">
-        <div class="label-row"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="field-hint">สกุลเงินบาท (THB)</span></div>
-        <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
-        <div class="amount-note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
+        <div class="field">
+          <div class="label-row"><label for="nameSelect">เลือกรายชื่อสมาชิก</label><button class="text-button" id="refreshButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>โหลดรายชื่อใหม่</button></div>
+          <div class="control-wrap"><select class="control" id="nameSelect" disabled><option value="">กำลังโหลดรายชื่อ...</option></select><svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+        </div>
+        <section class="summary" id="infoBox" aria-live="polite">
+          <div class="summary-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg>สรุปยอดของสมาชิก</div>
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-label">ยอดเดือนนี้</div><div class="metric-value" id="txtAmt">0.00<span class="currency">THB</span></div></div>
+            <div class="metric"><div class="metric-label">ยอดค้างชำระ</div><div class="metric-value balance" id="txtBal">0.00<span class="currency">THB</span></div></div>
+          </div>
+        </section>
+        <div class="field">
+          <div class="label-row"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="field-hint">สกุลเงินบาท (THB)</span></div>
+          <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+          <div class="amount-note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
+        </div>
+        <button id="btnSubmit" class="submit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>ยืนยันการหักเงิน</button>
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
       </div>
-
-      <button id="btnSubmit" class="submit" type="button" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
-        ยืนยันการหักเงิน
-      </button>
-      <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
-    </div>
-  </section>
-  <footer class="footer">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-    ข้อมูลสำหรับผู้ดูแลระบบเท่านั้น
-  </footer>
+    </section>
+    <aside class="panel side-note">
+      <div class="side-art"><div class="side-art-copy"><strong>NETFLIX</strong><span>MEMBERSHIP MANAGEMENT</span></div></div>
+      <div class="panel-title">เครื่องมือผู้ดูแล</div>
+      <div class="panel-sub">ข้อมูลสำคัญก่อนทำรายการ</div>
+      <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="info-copy"><strong>ตรวจสอบยอดก่อนยืนยัน</strong><span>ตรวจชื่อสมาชิกและจำนวนเงินให้ถูกต้องทุกครั้ง</span></div></div>
+      <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div><div class="info-copy"><strong>ข้อมูลอัปเดตจาก Spreadsheet</strong><span>กดโหลดรายชื่อใหม่เพื่อดึงข้อมูลล่าสุดจากระบบ</span></div></div>
+      <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="info-copy"><strong>พื้นที่สำหรับผู้ดูแลเท่านั้น</strong><span>อย่าเปิดเผยรหัสผู้ดูแลหรือส่งต่อข้อมูลการชำระเงิน</span></div></div>
+    </aside>
+  </div>
+  <footer class="footer">NETFLIX MEMBERSHIP ADMIN · ข้อมูลสำหรับผู้ดูแลระบบเท่านั้น</footer>
 </main>
-
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0yduFMtsbY7J_s6ytIFG8q6B0tPxmfC2LF_iV3eIlqXYCyUAIvSlVYg/exec';
 const STATUS_API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0yduFMtsbY7J_s6ytIFG8q6B0tPxmfC2LF_iV3eIlqXYCyUAIvSlVYg/exec';
