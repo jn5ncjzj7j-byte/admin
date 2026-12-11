@@ -580,7 +580,8 @@ loginForm.addEventListener('submit', async event => {
   if (!announcement) return;
   let hideTimer;
   let animationToken = 0;
-  let lastScrollY = window.scrollY;
+  let lastScrollY = 0;
+  let initialized = false;
   const hideAnnouncement = () => {
     animationToken += 1;
     window.clearTimeout(hideTimer);
@@ -605,15 +606,29 @@ loginForm.addEventListener('submit', async event => {
     }, 3000);
   };
   const handleScroll = () => {
+    if (!initialized) return;
     const currentScrollY = window.scrollY;
-    const movingUp = currentScrollY < lastScrollY - 2;
-    const movingDown = currentScrollY > lastScrollY + 2;
+    const delta = currentScrollY - lastScrollY;
     lastScrollY = currentScrollY;
-    if (movingDown) hideAnnouncement();
-    else if (movingUp) showAnnouncement();
+    if (delta > 2) hideAnnouncement();
+    else if (delta < -2) showAnnouncement();
+  };
+  const initialize = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        lastScrollY = window.scrollY;
+        initialized = true;
+        if (lastScrollY > 2) hideAnnouncement();
+        else {
+          announcement.classList.remove('status-following', 'is-visible', 'status-top-hidden');
+          window.clearTimeout(hideTimer);
+        }
+      });
+    });
   };
   window.addEventListener('scroll', handleScroll, { passive: true });
-  if (window.scrollY > 2) hideAnnouncement();
+  window.addEventListener('pageshow', initialize);
+  if (document.readyState === 'complete') initialize();
 })();
 </script>
 
