@@ -303,6 +303,35 @@ body.authenticated main{animation-delay:.12s}
 @media(max-width:520px){.login-card{padding:30px 23px 24px;border-radius:13px}.login-logo img{width:72px;height:72px}}
 @media(prefers-reduced-motion:reduce){.login-card{animation:none!important}.login-gate,.login-gate.login-exiting{transition:none!important}}
 
+
+:root{--premium-surface:rgba(25,25,25,.94);--premium-border:rgba(255,255,255,.11);--premium-shadow:0 28px 80px rgba(0,0,0,.42)}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(145,10,25,.25),transparent 48%),radial-gradient(ellipse at 100% 75%,rgba(91,10,20,.12),transparent 42%),#070707}
+.nav{position:sticky;top:0;z-index:30;min-height:72px;background:rgba(5,5,5,.76);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);border-bottom:1px solid rgba(255,255,255,.08)}
+.hero{isolation:isolate;background-color:#090909}
+.hero:before{opacity:.75}
+.hero-content{max-width:760px}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-1.5px}
+main{padding-bottom:84px}
+.section-heading{font-size:clamp(19px,2.3vw,25px);margin-bottom:20px}
+.panel{border-radius:15px;overflow:visible;background:linear-gradient(145deg,rgba(34,34,34,.96),rgba(13,13,13,.98));box-shadow:var(--premium-shadow),inset 0 1px rgba(255,255,255,.07)}
+.panel-head{padding:24px 26px 20px}
+.panel-body{padding:25px 26px 28px}
+.control{height:53px;border-radius:8px;border-color:rgba(255,255,255,.14);background:linear-gradient(145deg,#1c1c1c,#101010)}
+.metric{border:1px solid rgba(255,255,255,.075);border-radius:9px;background:linear-gradient(145deg,#242424,#171717)}
+.submit,.netflix-paid-button{min-height:52px;border-radius:8px}
+.status-open{min-height:42px;border-radius:8px}
+.status-dialog{border-radius:17px;border-color:rgba(255,255,255,.16);background:linear-gradient(145deg,#262626,#101010);box-shadow:0 40px 130px rgba(0,0,0,.82),0 0 70px rgba(229,9,20,.13)}
+.status-dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-out .42s ease both}
+@keyframes premium-backdrop-out{from{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}to{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
+.custom-select-trigger{min-height:53px;border-radius:8px;background:linear-gradient(145deg,#252525,#111);border-color:rgba(255,255,255,.14)}
+.custom-select-menu{border-radius:12px;background:linear-gradient(145deg,#292929,#101010);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.custom-select-option{min-height:47px;border-radius:8px}
+.footer{padding-top:28px}
+@media(max-width:800px){.nav{position:relative}.panel-head{padding:20px}.panel-body{padding:20px}.hero{background-position:center}.panel{border-radius:12px}}
+@media(max-width:520px){.hero h1{font-size:38px}.panel-head{padding:18px}.panel-body{padding:17px}.status-dialog{width:calc(100% - 20px);border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing::backdrop{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -825,166 +854,54 @@ loginForm.addEventListener('submit', async event => {
 <script>
 (() => {
   const dialog = document.getElementById('statusDialog');
-  if (dialog) {
-    let closeTimer = 0;
-    const closeAnimated = () => {
-      if (!dialog.open || dialog.classList.contains('is-closing')) return;
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        dialog.close();
-        return;
-      }
-      dialog.classList.add('is-closing');
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        if (dialog.open) dialog.close();
-        dialog.classList.remove('is-closing');
-      },320);
-    };
+  if (!dialog) return;
+  let closing = false;
+  const closeAnimated = async () => {
+    if (!dialog.open || closing) return;
+    closing = true;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      dialog.close();
+      closing = false;
+      return;
+    }
+    dialog.classList.add('is-closing');
+    const panel = dialog.querySelector('.status-panel,.netflix-account-status');
     const closeButton = dialog.querySelector('[data-close-status]');
-    if (closeButton) closeButton.addEventListener('click',event => {
-      event.preventDefault();
-      closeAnimated();
-    });
-    dialog.addEventListener('cancel',event => {
-      event.preventDefault();
-      closeAnimated();
-    });
-    dialog.addEventListener('click',event => {
-      if (event.target === dialog) closeAnimated();
-    });
-    dialog.addEventListener('close',() => {
-      window.clearTimeout(closeTimer);
-      dialog.classList.remove('is-closing');
-    });
-  }
-
-  document.querySelectorAll('select').forEach((select,index) => {
-    if (select.dataset.customized === 'true') return;
-    select.dataset.customized = 'true';
-    select.classList.add('native-select-source');
-    const wrapper = document.createElement('div');
-    wrapper.className = 'custom-select';
-    wrapper.dataset.selectIndex = String(index);
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'custom-select-trigger';
-    trigger.setAttribute('aria-haspopup','listbox');
-    trigger.setAttribute('aria-expanded','false');
-    const label = document.createElement('span');
-    label.className = 'custom-select-label';
-    const chevron = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    chevron.setAttribute('viewBox','0 0 24 24');
-    chevron.setAttribute('fill','none');
-    chevron.setAttribute('stroke','currentColor');
-    chevron.setAttribute('stroke-width','2');
-    chevron.setAttribute('stroke-linecap','round');
-    chevron.setAttribute('stroke-linejoin','round');
-    chevron.classList.add('custom-select-chevron');
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-    path.setAttribute('d','m6 9 6 6 6-6');
-    chevron.appendChild(path);
-    trigger.append(label,chevron);
-    const menu = document.createElement('div');
-    menu.className = 'custom-select-menu';
-    menu.setAttribute('role','listbox');
-    menu.id = 'custom-select-menu-' + index;
-    trigger.setAttribute('aria-controls',menu.id);
-    wrapper.append(trigger);
-    select.insertAdjacentElement('afterend',wrapper);
-    document.body.appendChild(menu);
-    let activeIndex = -1;
-    let hideTimer = 0;
-    const options = () => Array.from(select.options).filter(option => !option.disabled && option.value !== '');
-    const sync = () => {
-      const selected = select.selectedOptions[0];
-      label.textContent = selected ? selected.textContent : (select.options[0]?.textContent || 'เลือกรายการ');
-      trigger.disabled = select.disabled;
-      wrapper.classList.toggle('is-disabled',select.disabled);
-      menu.replaceChildren();
-      const available = options();
-      if (!available.length) {
-        const empty = document.createElement('div');
-        empty.className = 'custom-select-empty';
-        empty.textContent = select.options[0]?.textContent || 'ไม่มีรายการ';
-        menu.appendChild(empty);
-      } else {
-        available.forEach(option => {
-          const item = document.createElement('button');
-          item.type = 'button';
-          item.className = 'custom-select-option';
-          item.setAttribute('role','option');
-          item.setAttribute('aria-selected',String(option.value === select.value));
-          item.textContent = option.textContent;
-          item.addEventListener('click',() => {
-            select.value = option.value;
-            select.dispatchEvent(new Event('change',{bubbles:true}));
-            sync();
-            closeMenu();
-            trigger.focus({preventScroll:true});
-          });
-          menu.appendChild(item);
-        });
-      }
-    };
-    const placeMenu = () => {
-      const rect = trigger.getBoundingClientRect();
-      const maxHeight = Math.min(320,window.innerHeight * .55);
-      const below = window.innerHeight - rect.bottom;
-      const above = rect.top;
-      const openAbove = below < Math.min(maxHeight,availableMenuHeight()) && above > below;
-      const height = Math.min(maxHeight,availableMenuHeight());
-      menu.style.left = Math.max(8,Math.min(rect.left,window.innerWidth - rect.width - 8)) + 'px';
-      menu.style.width = rect.width + 'px';
-      menu.style.maxHeight = maxHeight + 'px';
-      menu.style.top = (openAbove ? Math.max(8,rect.top - height - 7) : Math.min(window.innerHeight - height - 8,rect.bottom + 7)) + 'px';
-    };
-    const availableMenuHeight = () => Math.min(menu.scrollHeight || 48,Math.min(320,window.innerHeight * .55));
-    const closeMenu = () => {
-      if (!wrapper.classList.contains('is-open')) return;
-      wrapper.classList.remove('is-open');
-      trigger.setAttribute('aria-expanded','false');
-      menu.classList.remove('is-visible');
-      menu.classList.add('is-hiding');
-      window.clearTimeout(hideTimer);
-      hideTimer = window.setTimeout(() => {
-        menu.classList.remove('is-hiding');
-        menu.style.display = 'none';
-      },180);
-    };
-    const openMenu = () => {
-      if (select.disabled) return;
-      sync();
-      menu.style.display = 'block';
-      menu.classList.remove('is-hiding');
-      placeMenu();
-      wrapper.classList.add('is-open');
-      trigger.setAttribute('aria-expanded','true');
-      requestAnimationFrame(() => menu.classList.add('is-visible'));
-      const selected = options().findIndex(option => option.value === select.value);
-      activeIndex = Math.max(0,selected);
-    };
-    trigger.addEventListener('click',() => wrapper.classList.contains('is-open') ? closeMenu() : openMenu());
-    trigger.addEventListener('keydown',event => {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        if (!wrapper.classList.contains('is-open')) openMenu();
-        else {
-          const list = options();
-          activeIndex = Math.max(0,Math.min(list.length - 1,activeIndex + (event.key === 'ArrowUp' ? -1 : 1)));
-          const item = menu.querySelectorAll('.custom-select-option')[activeIndex];
-          if (item) item.scrollIntoView({block:'nearest'});
-        }
-      } else if (event.key === 'Escape') closeMenu();
-    });
-    document.addEventListener('pointerdown',event => {
-      if (!wrapper.contains(event.target) && !menu.contains(event.target)) closeMenu();
-    });
-    window.addEventListener('resize',() => {if(wrapper.classList.contains('is-open'))placeMenu();});
-    window.addEventListener('scroll',() => {if(wrapper.classList.contains('is-open'))placeMenu();},true);
-    const observer = new MutationObserver(sync);
-    observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
-    select.addEventListener('change',sync);
-    sync();
+    const animations = [
+      dialog.animate(
+        [{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0px)'},{opacity:0,transform:'translate3d(0,20px,0) scale(.95)',filter:'blur(9px)'}],
+        {duration:420,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}
+      )
+    ];
+    if (panel) animations.push(panel.animate(
+      [{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,10px,0)'}],
+      {duration:300,easing:'cubic-bezier(.7,0,.84,0)',fill:'forwards'}
+    ));
+    if (closeButton) animations.push(closeButton.animate(
+      [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(8px)'}],
+      {duration:240,easing:'ease-in',fill:'forwards'}
+    ));
+    await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
+    if (dialog.open) dialog.close();
+    dialog.classList.remove('is-closing');
+    closing = false;
+  };
+  const closeButton = dialog.querySelector('[data-close-status]');
+  if (closeButton) closeButton.addEventListener('click',event => {
+    event.preventDefault();
+    closeAnimated();
+  });
+  dialog.addEventListener('cancel',event => {
+    event.preventDefault();
+    closeAnimated();
+  });
+  dialog.addEventListener('click',event => {
+    if (event.target === dialog) closeAnimated();
+  });
+  dialog.addEventListener('close',() => {
+    dialog.classList.remove('is-closing');
+    closing = false;
   });
 })();
 </script>
