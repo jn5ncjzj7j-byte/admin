@@ -327,6 +327,7 @@ main{padding-bottom:84px}
 .custom-select-trigger{min-height:53px;border-radius:8px;background:linear-gradient(145deg,#252525,#111);border-color:rgba(255,255,255,.14)}
 .custom-select-menu{border-radius:12px;background:linear-gradient(145deg,#292929,#101010);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
 .custom-select-option{min-height:47px;border-radius:8px}
+.custom-select.is-placeholder .custom-select-label{color:rgba(255,255,255,.48)}
 .footer{padding-top:28px}
 @media(max-width:800px){.nav{position:relative}.panel-head{padding:20px}.panel-body{padding:20px}.hero{background-position:center}.panel{border-radius:12px}}
 @media(max-width:520px){.hero h1{font-size:38px}.panel-head{padding:18px}.panel-body{padding:17px}.status-dialog{width:calc(100% - 20px);border-radius:14px}}
@@ -973,10 +974,11 @@ loginForm.addEventListener('submit', event => {
     const sync = () => {
       const current = options()[selectedIndex()];
       label.textContent = current ? current.textContent : 'เลือกข้อมูล';
+      wrapper.classList.toggle('is-placeholder',!current || current.value === '');
       trigger.disabled = select.disabled;
       wrapper.classList.toggle('is-disabled',select.disabled);
       menu.replaceChildren();
-      const available = options().filter(option => !option.hidden);
+      const available = options().filter(option => !option.hidden && option.value !== '');
       if (!available.length) {
         const empty = document.createElement('div');
         empty.className = 'custom-select-empty';
