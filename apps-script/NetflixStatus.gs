@@ -177,23 +177,15 @@ function resetIfExpired(sheet) {
     return;
   }
 
-  var nextMonth = new Date(
-    paidDate.getFullYear(),
-    paidDate.getMonth() + 1,
-    1
-  );
-
-  var lastDay = new Date(
-    nextMonth.getFullYear(),
-    nextMonth.getMonth() + 1,
-    0
-  ).getDate();
-
-  var expiry = new Date(
-    nextMonth.getFullYear(),
-    nextMonth.getMonth(),
-    Math.min(paidDate.getDate(), lastDay)
-  );
+  var paidParts = Utilities.formatDate(paidDate, "Asia/Bangkok", "yyyy,M,d,H,m,s").split(",").map(Number);
+  var year = paidParts[0];
+  var month = paidParts[1];
+  var day = paidParts[2];
+  var hour = paidParts[3];
+  var minute = paidParts[4];
+  var second = paidParts[5];
+  var nextMonthLastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  var expiry = new Date(Date.UTC(year, month, Math.min(day, nextMonthLastDay), hour - 7, minute, second));
 
   if (new Date() >= expiry) {
     sheet.getRange("A2").setValue(0);
