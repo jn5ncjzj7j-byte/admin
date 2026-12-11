@@ -1,53 +1,177 @@
-const SPREADSHEET_ID = '10Pr6-QCFxe9BoWp_B6KL0AQqr9Q2QG0kgjG9QGYZ7rs';
-const STATUS_SHEET = 'Netflix Status';
-const STATUS_CELL = 'A2';
-const PAID_DATE_CELL = 'B2';
+var ADMIN_PASSWORD = "ADMIN_PASS";
+var SPREADSHEET_ID = "10Pr6-QCFxe9BoWp_B6KL0AQqr9Q2QG0kgjG9QGYZ7rs";
+var STATUS_SHEET = "Netflix Status";
 
 function doGet(e) {
-  const action = String((e && e.parameter && e.parameter.action) || 'status');
-  if (action === 'mark_paid') return markNetflixPaid(e);
-  if (action === 'status') return getNetflixStatus();
-  return jsonOutput({ success: false, error: 'Unknown action' });
+  var action = e && e.parameter ? e.parameter.action || "" : "";
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  if (action === "admin_confirm") {
+    if (e.parameter.password !== ADMIN_PASSWORD) {
+      return ContentService.createTextOutput("Wrong Password");
+    }
+
+    var sheet = ss.getSheets()[0];
+    var data = sheet.getDataRange().getValues();
+    var targetName = e.parameter.name;
+    var payAmount = Math.round(parseFloat(e.parameter.pay_amount || 0) * 100);
+
+    if (!isFinite(payAmount) || payAmount < 0) {
+      return ContentService.createTextOutput("Invalid payment amount");
+    }
+
+    for (var i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(targetName).trim()) {
+        var b = Math.round(parseFloat(data[i][1] || 0) * 100);
+        var c = Math.round(parseFloat(data[i][2] || 0) * 100);
+
+        if (payAmount >= b) {
+          payAmount -= b;
+          b = 0;
+          c -= payAmount;
+        } else {
+          b -= payAmount;
+        }
+
+        sheet.getRange(i + 1, 2).setValue(b / 100);
+        sheet.getRange(i + 1, 3).setValue(c / 100);
+
+        return ContentService.createTextOutput("Success");
+      }
+    }
+
+    return ContentService.createTextOutput("Member not found");
+  }
+
+  if (action === "status") {
+    return getNetflixStatus();
+  }
+
+  var memberSheet = ss.getSheets()[0];
+  var memberData = memberSheet.getDataRange().getValues();
+  var members = [];
+
+  for (var i = 1; i < memberData.length; i++) {
+    var nameVal = String(memberData[i][0] || "").trim();
+
+    if (nameVal !== "" && nameVal !== "undefined") {
+      members.push({
+        name: nameVal,
+        amount: Number(memberData[i][1] || 0),
+        balance: Number(memberData[i][2] || 0)
+      });
+    }
+  }
+
+  return jsonOutput({
+    members: members,
+    netflix: getNetflixStatusData()
+  });
+}
+
+function doPost(e) {
+  var action = e && e.parameter ? e.parameter.action || "" : "";
+
+  if (action === "mark_paid") {
+    if (e.parameter.password !== ADMIN_PASSWORD) {
+      return jsonOutput({ success: false, error: "Unauthorized" });
+    }
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+
+    try {
+      var sheet = getStatusSheet();
+      var now = new Date();
+
+      sheet.getRange("A2").setValue(1);
+      sheet.getRange("B2").setValue(now).setNumberFormat("yyyy-mm-dd");
+
+      return jsonOutput({
+        success: true,
+        paid: 1,
+        paidDate: Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyy-MM-dd")
+      });
+    } finally {
+      lock.releaseLock();
+    }
+  }
+
+  return jsonOutput({ success: false, error: "Unknown action" });
 }
 
 function getNetflixStatus() {
-  const lock = LockService.getScriptLock();
+  return jsonOutput(getNetflixStatusData());
+}
+
+function getNetflixStatusData() {
+  var lock = LockService.getScriptLock();
   lock.waitLock(10000);
+
   try {
-    const sheet = getStatusSheet();
+    var sheet = getStatusSheet();
     resetIfExpired(sheet);
-    const paid = Number(sheet.getRange(STATUS_CELL).getValue()) === 1 ? 1 : 0;
-    const paidDate = sheet.getRange(PAID_DATE_CELL).getValue();
-    return jsonOutput({
+
+    var paid = Number(sheet.getRange("A2").getValue()) === 1 ? 1 : 0;
+    var paidDate = sheet.getRange("B2").getValue();
+
+    return {
       success: true,
       paid: paid,
-      paidDate: paidDate instanceof Date ? Utilities.formatDate(paidDate, Session.getScriptTimeZone(), 'yyyy-MM-dd') : ''
-    });
+      paidDate: paidDate instanceof Date
+        ? Utilities.formatDate(paidDate, Session.getScriptTimeZone(), "yyyy-MM-dd")
+        : ""
+    };
   } finally {
     lock.releaseLock();
   }
 }
 
-function markNetflixPaid(e) {
-  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
-  const supplied = String((e && e.parameter && e.parameter.password) || '');
-  if (!expected || supplied !== expected) return jsonOutput({ success: false, error: 'Unauthorized' });
+function getStatusSheet() {
+  var sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(STATUS_SHEET);
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    const sheet = getStatusSheet();
-    sheet.getRange(STATUS_CELL).setValue(1);
-    sheet.getRange(PAID_DATE_CELL).setValue(new Date()).setNumberFormat('yyyy-mm-dd');
-    return jsonOutput({ success: true, paid: 1, paidDate: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd') });
-  } finally {
-    lock.releaseLock();
+  if (!sheet) {
+    throw new Error("Netflix Status sheet not found");
+  }
+
+  return sheet;
+}
+
+function resetIfExpired(sheet) {
+  var paid = Number(sheet.getRange("A2").getValue());
+  var paidDate = sheet.getRange("B2").getValue();
+
+  if (paid !== 1 || !(paidDate instanceof Date)) {
+    return;
+  }
+
+  var nextMonth = new Date(
+    paidDate.getFullYear(),
+    paidDate.getMonth() + 1,
+    1
+  );
+
+  var lastDay = new Date(
+    nextMonth.getFullYear(),
+    nextMonth.getMonth() + 1,
+    0
+  ).getDate();
+
+  var expiry = new Date(
+    nextMonth.getFullYear(),
+    nextMonth.getMonth(),
+    Math.min(paidDate.getDate(), lastDay)
+  );
+
+  if (new Date() >= expiry) {
+    sheet.getRange("A2").setValue(0);
   }
 }
 
 function resetNetflixPaidStatus() {
-  const lock = LockService.getScriptLock();
+  var lock = LockService.getScriptLock();
   lock.waitLock(10000);
+
   try {
     resetIfExpired(getStatusSheet());
   } finally {
@@ -55,28 +179,39 @@ function resetNetflixPaidStatus() {
   }
 }
 
-function installMonthlyResetTrigger() {
+function installNetflixResetTrigger() {
   ScriptApp.getProjectTriggers()
-    .filter(trigger => trigger.getHandlerFunction() === 'resetNetflixPaidStatus')
-    .forEach(trigger => ScriptApp.deleteTrigger(trigger));
-  ScriptApp.newTrigger('resetNetflixPaidStatus').timeBased().everyDays(1).atHour(3).create();
+    .filter(function(trigger) {
+      return trigger.getHandlerFunction() === "resetNetflixPaidStatus";
+    })
+    .forEach(function(trigger) {
+      ScriptApp.deleteTrigger(trigger);
+    });
+
+  ScriptApp.newTrigger("resetNetflixPaidStatus")
+    .timeBased()
+    .everyDays(1)
+    .atHour(3)
+    .create();
 }
 
-function getStatusSheet() {
-  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = spreadsheet.getSheetByName(STATUS_SHEET);
-  if (!sheet) throw new Error('Netflix Status sheet not found');
-  return sheet;
-}
+function autoRolloverMonthly() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ss.getSheets()[0];
+  var data = sheet.getDataRange().getValues();
 
-function resetIfExpired(sheet) {
-  const paid = Number(sheet.getRange(STATUS_CELL).getValue());
-  const paidDate = sheet.getRange(PAID_DATE_CELL).getValue();
-  if (paid !== 1 || !(paidDate instanceof Date)) return;
-  const expires = new Date(paidDate.getFullYear(), paidDate.getMonth() + 1, Math.min(paidDate.getDate(), new Date(paidDate.getFullYear(), paidDate.getMonth() + 2, 0).getDate()));
-  if (new Date() >= expires) sheet.getRange(STATUS_CELL).setValue(0);
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0]) {
+      var b = parseFloat(data[i][1] || 0);
+      var c = parseFloat(data[i][2] || 0);
+
+      sheet.getRange(i + 1, 2).setValue(0);
+      sheet.getRange(i + 1, 3).setValue(Number((c + b).toFixed(2)));
+    }
+  }
 }
 
 function jsonOutput(value) {
-  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
 }
