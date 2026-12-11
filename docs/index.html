@@ -577,15 +577,14 @@ loginForm.addEventListener('submit', async event => {
 (() => {
   const announcement = document.querySelector('.status-panel, .netflix-account-status');
   if (!announcement) return;
-  announcement.classList.add('status-following');
   let hideTimer;
   const updateAnnouncement = () => {
     window.clearTimeout(hideTimer);
     if (window.scrollY <= 160) {
-      announcement.classList.remove('is-visible');
+      announcement.classList.remove('is-visible', 'status-following');
       return;
     }
-    announcement.classList.add('is-visible');
+    announcement.classList.add('status-following', 'is-visible');
     hideTimer = window.setTimeout(() => {
       announcement.classList.remove('is-visible');
     }, 3000);
