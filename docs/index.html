@@ -758,8 +758,8 @@ async function validateAdminSession(token) {
 
 async function enterAdmin(token) {
   adminToken = token;
-  localStorage.setItem('admin_session_token', token);
-  sessionStorage.removeItem('admin_session_token');
+  sessionStorage.setItem('admin_session_token', token);
+  localStorage.removeItem('admin_session_token');
   loginPassword.value = '';
   const loginGate = document.querySelector('.login-gate');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -833,7 +833,8 @@ loginForm.addEventListener('submit', event => {
 });
 
 (async function initializeAdmin() {
-  const token = localStorage.getItem('admin_session_token') || sessionStorage.getItem('admin_session_token');
+  localStorage.removeItem('admin_session_token');
+  const token = sessionStorage.getItem('admin_session_token');
   if (token) {
     try {
       if (await validateAdminSession(token)) {
