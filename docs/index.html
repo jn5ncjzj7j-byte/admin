@@ -383,15 +383,19 @@ const netflixPaidValue = document.getElementById('netflixPaidValue');
 const netflixPaidDate = document.getElementById('netflixPaidDate');
 const markNetflixPaidButton = document.getElementById('markNetflixPaid');
 
+function renderNetflixStatus(data) {
+  if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
+  const paid = Number(data.paid) === 1;
+  netflixPaidValue.textContent = paid ? 'PAID' : 'UNPAID';
+  netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
+  netflixPaidDate.textContent = 'วันที่ชำระล่าสุด: ' + (data.paidDate || 'ยังไม่มีข้อมูล');
+}
+
 async function loadNetflixStatus() {
   try {
     const response = await fetch(STATUS_API_URL + '?action=status', { cache: 'no-store' });
     if (!response.ok) throw new Error('โหลดสถานะ Netflix ไม่สำเร็จ');
-    const data = await response.json();
-    if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
-    netflixPaidValue.textContent = Number(data.paid) === 1 ? 'PAID' : 'UNPAID';
-    netflixPaidValue.className = 'netflix-status-value ' + (Number(data.paid) === 1 ? 'paid' : 'unpaid');
-    netflixPaidDate.textContent = 'วันที่ชำระล่าสุด: ' + (data.paidDate || 'ยังไม่มีข้อมูล');
+    renderNetflixStatus(await response.json());
   } catch (error) {
     netflixPaidValue.textContent = 'ไม่สามารถโหลดสถานะได้';
     netflixPaidValue.className = 'netflix-status-value unpaid';
@@ -483,8 +487,9 @@ async function loadUsers() {
     const response = await fetch(API_URL, { cache: 'no-store' });
     if (!response.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ (' + response.status + ')');
     const data = await response.json();
-    if (!Array.isArray(data)) throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
-    users = data.filter(user => user && typeof user.name === 'string' && user.name.trim());
+    const memberList = Array.isArray(data) ? data : data && Array.isArray(data.members) ? data.members : null;
+    if (!memberList) throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
+    users = memberList.filter(user => user && typeof user.name === 'string' && user.name.trim());
     elements.name.innerHTML = '<option value="">เลือกสมาชิกที่ต้องการ</option>';
     users.forEach(user => {
       const option = document.createElement('option');
@@ -493,6 +498,9 @@ async function loadUsers() {
       elements.name.appendChild(option);
     });
     elements.name.disabled = false;
+    if (!Array.isArray(data) && data.netflix && data.netflix.success === true) {
+      renderNetflixStatus(data.netflix);
+    }
     setStatus(users.length ? 'โหลดรายชื่อสมาชิก ' + users.length + ' รายการเรียบร้อยแล้ว' : 'ยังไม่มีรายชื่อสมาชิกในระบบ');
     if (!users.length) setStatus('ยังไม่มีรายชื่อสมาชิกในระบบ', 'error');
   } catch (error) {
