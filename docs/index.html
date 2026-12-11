@@ -276,7 +276,7 @@ function renderNetflixStatus(data) {
   const paid = Number(data.paid) === 1;
   netflixIsPaid = paid;
   markNetflixPaidButton.textContent = paid ? 'ทำเครื่องหมายว่ายังไม่จ่าย' : 'ทำเครื่องหมายว่าจ่ายแล้ว';
-  markNetflixPaidButton.style.background = paid ? '#555' : 'var(--red)';
+  markNetflixPaidButton.style.background = paid ? 'var(--red)' : '#16803c';
   netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
   netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
   const netflixExpiryDate = document.getElementById('netflixExpiryDate');
