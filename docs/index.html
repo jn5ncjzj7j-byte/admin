@@ -119,9 +119,23 @@ button:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
 @media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.hero{min-height:350px}.hero:before{right:-8%;font-size:420px}main{margin-top:-28px}}
 @media(max-width:520px){.nav{height:64px;padding:0 17px;gap:17px}.logo{font-size:30px}.nav-title{font-size:13px}.nav-right{font-size:0}.hero{min-height:320px;padding:42px 22px 65px}.hero p{font-size:13px}main{width:calc(100% - 26px)}.panel-head{padding:18px}.panel-body{padding:17px}.side-note{padding:17px}.section-heading{font-size:18px}.metric-value{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+body:not(.authenticated) .nav,body:not(.authenticated) .hero,body:not(.authenticated) main{display:none}
+.login-gate{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#39080d,#080808 65%)}
+body:not(.authenticated) .login-gate{display:grid}
+.login-card{width:min(430px,100%);padding:32px;border:1px solid #ffffff1c;border-radius:10px;background:#171717;box-shadow:0 24px 80px #000b}
+.login-logo{font:900 48px Arial,sans-serif;color:var(--red);text-align:center}
+.login-card h2{text-align:center;margin:8px 0 4px;font-size:23px}
+.login-card p{text-align:center;color:#999;font-size:12px;margin:0 0 24px}
+.login-card input{width:100%;height:49px;padding:12px 14px;border:1px solid #444;border-radius:4px;background:#090909;color:#fff;outline:none}
+.login-card input:focus{border-color:var(--red)}
+.login-card button{width:100%;height:48px;margin-top:14px;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.login-error{min-height:20px;margin-top:10px;color:#ff858b;font-size:12px;text-align:center}
+#adminPasswordField{display:none}
 </style>
 </head>
 <body>
+<div class="login-gate"><form class="login-card" id="loginForm"><div class="login-logo">N</div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านเพื่อเข้าใช้งาน Admin Dashboard</p><input id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
 <header class="nav">
   <div class="logo">N</div>
   <div class="nav-title">ADMIN</div>
@@ -148,7 +162,7 @@ button:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
           <div class="netflix-status-date" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
           <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
         </section>
-        <div class="field">
+        <div class="field" id="adminPasswordField">
           <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
           <div class="control-wrap">
             <input class="control password-input" type="password" id="pass" placeholder="กรอกรหัสผู้ดูแล" autocomplete="current-password">
@@ -206,6 +220,7 @@ const STATUS_API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0y
 let users = [];
 let isSubmitting = false;
 let netflixIsPaid = false;
+let adminToken = "";
 
 const elements = {
   pass: document.getElementById('pass'),
@@ -297,12 +312,6 @@ async function loadNetflixStatus() {
 }
 
 async function markNetflixPaid() {
-  const password = elements.pass.value;
-  if (!password.trim()) {
-    setStatus('กรุณากรอกรหัสผู้ดูแลก่อนยืนยันสถานะ Netflix', 'error');
-    elements.pass.focus();
-    return;
-  }
   const action = netflixIsPaid ? 'mark_unpaid' : 'mark_paid';
   const confirmText = netflixIsPaid
     ? 'ยืนยันเปลี่ยนสถานะ Netflix ทั้งบัญชีเป็นยังไม่จ่ายใช่หรือไม่?'
@@ -314,7 +323,7 @@ async function markNetflixPaid() {
     const response = await fetch(STATUS_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-      body: new URLSearchParams({ action, password })
+      body: new URLSearchParams({ action, token: adminToken })
     });
     if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด');
     const result = await response.json();
@@ -419,13 +428,6 @@ async function submitPay() {
   if (isSubmitting) return;
   const name = elements.name.value;
   const amount = Number(elements.amount.value);
-  const password = elements.pass.value;
-
-  if (!password.trim()) {
-    setStatus('กรุณากรอกรหัสผู้ดูแลก่อนดำเนินการ', 'error');
-    elements.pass.focus();
-    return;
-  }
   if (!name) {
     setStatus('กรุณาเลือกรายชื่อสมาชิก', 'error');
     elements.name.focus();
@@ -450,7 +452,7 @@ async function submitPay() {
   try {
     const params = new URLSearchParams({
       action: 'admin_confirm',
-      password,
+      token: adminToken,
       name,
       pay_amount: amount.toFixed(2)
     });
@@ -497,8 +499,68 @@ elements.amount.addEventListener('keydown', event => {
   if (event.key === 'Enter') submitPay();
 });
 
-loadUsers();
-loadNetflixStatus();
+const loginForm = document.getElementById('loginForm');
+const loginPassword = document.getElementById('loginPassword');
+const loginButton = document.getElementById('loginButton');
+const loginError = document.getElementById('loginError');
+
+async function validateAdminSession(token) {
+  const response = await fetch(STATUS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: new URLSearchParams({ action: 'admin_validate', token })
+  });
+  const result = await response.json();
+  return response.ok && result && result.success === true;
+}
+
+async function enterAdmin(token) {
+  adminToken = token;
+  sessionStorage.setItem('admin_session_token', token);
+  document.body.classList.add('authenticated');
+  loginPassword.value = '';
+  await Promise.all([loadUsers(), loadNetflixStatus()]);
+}
+
+loginForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  loginButton.disabled = true;
+  loginButton.textContent = 'กำลังตรวจสอบ...';
+  loginError.textContent = '';
+  try {
+    const response = await fetch(STATUS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ action: 'admin_login', password: loginPassword.value })
+    });
+    const result = await response.json();
+    if (!response.ok || !result || result.success !== true || !result.token) {
+      throw new Error(result && result.error ? result.error : 'รหัสผ่านไม่ถูกต้อง');
+    }
+    await enterAdmin(result.token);
+  } catch (error) {
+    loginError.textContent = error.message || 'เข้าสู่ระบบไม่สำเร็จ';
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = 'เข้าสู่ระบบ';
+  }
+});
+
+(async function initializeAdmin() {
+  const token = sessionStorage.getItem('admin_session_token');
+  if (token) {
+    try {
+      if (await validateAdminSession(token)) {
+        await enterAdmin(token);
+        return;
+      }
+    } catch (error) {}
+    sessionStorage.removeItem('admin_session_token');
+  }
+  document.body.classList.remove('authenticated');
+  loginPassword.focus();
+})();
+
 </script>
 </body>
 </html>
