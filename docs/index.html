@@ -226,6 +226,32 @@ button:not(:disabled):active,.hero-button:active,.pay-button:active{transform:tr
 .status-open:focus-visible,.submit:focus-visible,.pay-button:focus-visible{animation:premium-status-pulse 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){[data-premium-reveal]{opacity:1;transform:none;filter:none;transition:none}.status-dialog[open],.status-dialog[open]::backdrop,.status-dialog .status-panel,.status-dialog .netflix-account-status,.status-dialog .status-close,.result.visible,.summary.visible,.status.show,.premium-value-change{animation:none!important}}
 
+
+.status-dialog.is-closing{animation:premium-dialog-in .32s var(--motion-ease) reverse both;pointer-events:none}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-in .28s ease reverse both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close{animation:premium-enter .24s var(--motion-ease) reverse both}
+.native-select-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.custom-select{position:relative;width:100%;z-index:8}
+.custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:49px;padding:11px 14px;border:1px solid #454545;border-radius:6px;background:linear-gradient(145deg,#202020,#111);color:#f5f5f5;text-align:left;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.16);transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.custom-select-trigger:hover,.custom-select.is-open .custom-select-trigger{border-color:rgba(229,9,20,.72);box-shadow:0 0 0 3px rgba(229,9,20,.12),0 12px 28px rgba(0,0,0,.28)}
+.custom-select-trigger:disabled{opacity:.5;cursor:wait}
+.custom-select-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-select-chevron{width:17px;height:17px;flex:0 0 auto;color:#ff737a;transition:transform .3s var(--motion-ease)}
+.custom-select.is-open .custom-select-chevron{transform:rotate(180deg)}
+.custom-select-menu{position:fixed;z-index:9999;display:none;max-height:min(320px,55vh);overflow:auto;padding:7px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:linear-gradient(145deg,#242424,#101010);box-shadow:0 24px 70px rgba(0,0,0,.72),0 0 0 1px rgba(229,9,20,.08);opacity:0;transform:translateY(-7px) scale(.985);transform-origin:top center;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.custom-select-menu.is-visible{display:block;animation:custom-menu-in .24s var(--motion-ease) both}
+.custom-select-menu.is-hiding{display:block;animation:custom-menu-out .18s var(--motion-ease) both;pointer-events:none}
+@keyframes custom-menu-in{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes custom-menu-out{to{opacity:0;transform:translateY(-7px) scale(.985)}}
+.custom-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:43px;padding:9px 12px;border:0;border-radius:5px;background:transparent;color:#ddd;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.custom-select-option:hover,.custom-select-option[aria-selected="true"]{background:linear-gradient(100deg,rgba(229,9,20,.22),rgba(229,9,20,.06));color:#fff}
+.custom-select-option[aria-selected="true"]{box-shadow:inset 2px 0 #e50914}
+.custom-select-option:active{transform:scale(.99)}
+.custom-select-empty{padding:13px;color:#999;font-size:12px;text-align:center}
+.custom-select-menu::-webkit-scrollbar{width:6px}
+.custom-select-menu::-webkit-scrollbar-thumb{border-radius:8px;background:#555}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing,.status-dialog.is-closing::backdrop,.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close,.custom-select-menu.is-visible,.custom-select-menu.is-hiding{animation:none!important}.custom-select-trigger,.custom-select-chevron,.custom-select-option{transition:none}}
+
 </style>
 </head>
 <body>
@@ -714,5 +740,173 @@ loginForm.addEventListener('submit', async event => {
   });
 })();
 </script>
+
+<script>
+(() => {
+  const dialog = document.getElementById('statusDialog');
+  if (dialog) {
+    let closeTimer = 0;
+    const closeAnimated = () => {
+      if (!dialog.open || dialog.classList.contains('is-closing')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dialog.close();
+        return;
+      }
+      dialog.classList.add('is-closing');
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        if (dialog.open) dialog.close();
+        dialog.classList.remove('is-closing');
+      },320);
+    };
+    const closeButton = dialog.querySelector('[data-close-status]');
+    if (closeButton) closeButton.addEventListener('click',event => {
+      event.preventDefault();
+      closeAnimated();
+    });
+    dialog.addEventListener('cancel',event => {
+      event.preventDefault();
+      closeAnimated();
+    });
+    dialog.addEventListener('click',event => {
+      if (event.target === dialog) closeAnimated();
+    });
+    dialog.addEventListener('close',() => {
+      window.clearTimeout(closeTimer);
+      dialog.classList.remove('is-closing');
+    });
+  }
+
+  document.querySelectorAll('select').forEach((select,index) => {
+    if (select.dataset.customized === 'true') return;
+    select.dataset.customized = 'true';
+    select.classList.add('native-select-source');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'custom-select';
+    wrapper.dataset.selectIndex = String(index);
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.setAttribute('aria-haspopup','listbox');
+    trigger.setAttribute('aria-expanded','false');
+    const label = document.createElement('span');
+    label.className = 'custom-select-label';
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    chevron.setAttribute('viewBox','0 0 24 24');
+    chevron.setAttribute('fill','none');
+    chevron.setAttribute('stroke','currentColor');
+    chevron.setAttribute('stroke-width','2');
+    chevron.setAttribute('stroke-linecap','round');
+    chevron.setAttribute('stroke-linejoin','round');
+    chevron.classList.add('custom-select-chevron');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','m6 9 6 6 6-6');
+    chevron.appendChild(path);
+    trigger.append(label,chevron);
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+    menu.setAttribute('role','listbox');
+    menu.id = 'custom-select-menu-' + index;
+    trigger.setAttribute('aria-controls',menu.id);
+    wrapper.append(trigger);
+    select.insertAdjacentElement('afterend',wrapper);
+    document.body.appendChild(menu);
+    let activeIndex = -1;
+    let hideTimer = 0;
+    const options = () => Array.from(select.options).filter(option => !option.disabled && option.value !== '');
+    const sync = () => {
+      const selected = select.selectedOptions[0];
+      label.textContent = selected ? selected.textContent : (select.options[0]?.textContent || 'เลือกรายการ');
+      trigger.disabled = select.disabled;
+      wrapper.classList.toggle('is-disabled',select.disabled);
+      menu.replaceChildren();
+      const available = options();
+      if (!available.length) {
+        const empty = document.createElement('div');
+        empty.className = 'custom-select-empty';
+        empty.textContent = select.options[0]?.textContent || 'ไม่มีรายการ';
+        menu.appendChild(empty);
+      } else {
+        available.forEach(option => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'custom-select-option';
+          item.setAttribute('role','option');
+          item.setAttribute('aria-selected',String(option.value === select.value));
+          item.textContent = option.textContent;
+          item.addEventListener('click',() => {
+            select.value = option.value;
+            select.dispatchEvent(new Event('change',{bubbles:true}));
+            sync();
+            closeMenu();
+            trigger.focus({preventScroll:true});
+          });
+          menu.appendChild(item);
+        });
+      }
+    };
+    const placeMenu = () => {
+      const rect = trigger.getBoundingClientRect();
+      const maxHeight = Math.min(320,window.innerHeight * .55);
+      const below = window.innerHeight - rect.bottom;
+      const above = rect.top;
+      const openAbove = below < Math.min(maxHeight,availableMenuHeight()) && above > below;
+      const height = Math.min(maxHeight,availableMenuHeight());
+      menu.style.left = Math.max(8,Math.min(rect.left,window.innerWidth - rect.width - 8)) + 'px';
+      menu.style.width = rect.width + 'px';
+      menu.style.maxHeight = maxHeight + 'px';
+      menu.style.top = (openAbove ? Math.max(8,rect.top - height - 7) : Math.min(window.innerHeight - height - 8,rect.bottom + 7)) + 'px';
+    };
+    const availableMenuHeight = () => Math.min(menu.scrollHeight || 48,Math.min(320,window.innerHeight * .55));
+    const closeMenu = () => {
+      if (!wrapper.classList.contains('is-open')) return;
+      wrapper.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded','false');
+      menu.classList.remove('is-visible');
+      menu.classList.add('is-hiding');
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        menu.classList.remove('is-hiding');
+        menu.style.display = 'none';
+      },180);
+    };
+    const openMenu = () => {
+      if (select.disabled) return;
+      sync();
+      menu.style.display = 'block';
+      menu.classList.remove('is-hiding');
+      placeMenu();
+      wrapper.classList.add('is-open');
+      trigger.setAttribute('aria-expanded','true');
+      requestAnimationFrame(() => menu.classList.add('is-visible'));
+      const selected = options().findIndex(option => option.value === select.value);
+      activeIndex = Math.max(0,selected);
+    };
+    trigger.addEventListener('click',() => wrapper.classList.contains('is-open') ? closeMenu() : openMenu());
+    trigger.addEventListener('keydown',event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!wrapper.classList.contains('is-open')) openMenu();
+        else {
+          const list = options();
+          activeIndex = Math.max(0,Math.min(list.length - 1,activeIndex + (event.key === 'ArrowUp' ? -1 : 1)));
+          const item = menu.querySelectorAll('.custom-select-option')[activeIndex];
+          if (item) item.scrollIntoView({block:'nearest'});
+        }
+      } else if (event.key === 'Escape') closeMenu();
+    });
+    document.addEventListener('pointerdown',event => {
+      if (!wrapper.contains(event.target) && !menu.contains(event.target)) closeMenu();
+    });
+    window.addEventListener('resize',() => {if(wrapper.classList.contains('is-open'))placeMenu();});
+    window.addEventListener('scroll',() => {if(wrapper.classList.contains('is-open'))placeMenu();},true);
+    const observer = new MutationObserver(sync);
+    observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+    select.addEventListener('change',sync);
+    sync();
+  });
+})();
+</script>
+
 </body>
 </html>
