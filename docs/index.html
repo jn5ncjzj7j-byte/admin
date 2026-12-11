@@ -277,6 +277,32 @@ body.authenticated main{animation-delay:.12s}
 .custom-select.is-disabled .custom-select-trigger{opacity:.62!important}
 .custom-select-menu{z-index:10050!important}
 @media(prefers-reduced-motion:reduce){.status-dialog.is-closing[open],.status-dialog.is-closing[open]::backdrop,.status-dialog.is-closing[open] .status-panel,.status-dialog.is-closing[open] .netflix-account-status,.status-dialog.is-closing[open] .status-close{animation:none!important}}
+
+.login-gate{background:radial-gradient(ellipse at 50% 12%,rgba(142,9,22,.42),transparent 43%),radial-gradient(ellipse at 50% 100%,rgba(229,9,20,.12),transparent 48%),#070707;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+.login-gate:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.login-card{position:relative;z-index:1;width:min(440px,100%);padding:38px 34px 30px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:linear-gradient(145deg,rgba(35,35,35,.96),rgba(12,12,12,.98));box-shadow:0 34px 110px rgba(0,0,0,.72),0 0 65px rgba(229,9,20,.13),inset 0 1px rgba(255,255,255,.1);animation:premium-login-in .85s cubic-bezier(.16,1,.3,1) both}
+.login-logo img{width:82px;height:82px;filter:drop-shadow(0 12px 24px rgba(229,9,20,.32))}
+.login-card h2{font-size:25px;letter-spacing:-.4px}
+.login-card p{font-size:13px;line-height:1.7}
+.login-card input{height:52px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:rgba(0,0,0,.38);transition:border-color .25s,box-shadow .25s,transform .25s}
+.login-card input:focus{border-color:#ff3540;box-shadow:0 0 0 4px rgba(229,9,20,.14),0 12px 28px rgba(0,0,0,.2);transform:translateY(-1px)}
+.login-card button{height:51px;border-radius:7px;background:linear-gradient(110deg,#b80710,#e50914 48%,#ff2732);box-shadow:0 12px 28px rgba(229,9,20,.24),inset 0 1px rgba(255,255,255,.2);transition:transform .25s,box-shadow .25s,filter .25s}
+.login-card button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 17px 36px rgba(229,9,20,.34),inset 0 1px rgba(255,255,255,.22)}
+.login-card button:disabled{opacity:.7;cursor:wait}
+.login-gate.login-exiting{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+.login-gate.login-exiting .login-card{animation:none}
+.control-wrap>.custom-select{margin-top:0}
+.custom-select{z-index:14}
+.custom-select-trigger{min-height:51px;padding:12px 15px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:linear-gradient(145deg,#242424,#111);box-shadow:inset 0 1px rgba(255,255,255,.075),0 9px 24px rgba(0,0,0,.2);font-size:14px;letter-spacing:.05px}
+.custom-select-trigger:hover,.custom-select.is-open .custom-select-trigger{border-color:rgba(255,53,64,.85);background:linear-gradient(145deg,#2b2021,#151111);box-shadow:0 0 0 3px rgba(229,9,20,.13),0 14px 30px rgba(0,0,0,.32)}
+.custom-select-trigger:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
+.custom-select-menu{padding:8px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:linear-gradient(145deg,#292929,#101010);box-shadow:0 28px 80px rgba(0,0,0,.78),0 0 35px rgba(229,9,20,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.custom-select-option{min-height:46px;padding:10px 13px;border-radius:7px;font-size:14px}
+.custom-select-option:hover,.custom-select-option[aria-selected="true"]{background:linear-gradient(100deg,rgba(229,9,20,.28),rgba(229,9,20,.07));color:#fff}
+.custom-select-option[aria-selected="true"]:after{content:"✓";color:#ff6871;font-weight:700}
+@media(max-width:520px){.login-card{padding:30px 23px 24px;border-radius:13px}.login-logo img{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.login-card{animation:none!important}.login-gate,.login-gate.login-exiting{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -680,13 +706,25 @@ async function enterAdmin(token) {
   sessionStorage.setItem('admin_session_token', token);
   loginPassword.value = '';
   const loginGate = document.querySelector('.login-gate');
-  if (loginGate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.add('authenticated');
+  if (loginGate && !reduceMotion) {
     loginGate.classList.add('login-exiting');
-    document.body.classList.add('authenticated');
-    await new Promise(resolve => window.setTimeout(resolve, 560));
+    const card = loginGate.querySelector('.login-card');
+    const animations = [
+      loginGate.animate(
+        [{opacity:1,backdropFilter:'blur(0px)'},{opacity:0,backdropFilter:'blur(12px)'}],
+        {duration:560,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}
+      )
+    ];
+    if (card) {
+      animations.push(card.animate(
+        [{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0)'},{opacity:0,transform:'translate3d(0,-28px,0) scale(.94)',filter:'blur(8px)'}],
+        {duration:500,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}
+      ));
+    }
+    await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
     loginGate.classList.remove('login-exiting');
-  } else {
-    document.body.classList.add('authenticated');
   }
   await Promise.all([loadUsers(), loadNetflixStatus()]);
 }
