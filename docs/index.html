@@ -583,13 +583,13 @@ loginForm.addEventListener('submit', async event => {
   const hideAnnouncement = () => {
     window.clearTimeout(hideTimer);
     announcement.classList.remove('is-visible');
-    announcement.classList.add('status-top-hidden', 'status-following');
+    announcement.classList.add('status-following', 'status-top-hidden');
   };
   const showAnnouncement = () => {
     if (announcement.classList.contains('is-visible')) return;
     window.clearTimeout(hideTimer);
-    announcement.classList.remove('status-top-hidden');
     announcement.classList.add('status-following');
+    announcement.classList.remove('status-top-hidden');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => announcement.classList.add('is-visible'));
     });
@@ -603,8 +603,8 @@ loginForm.addEventListener('submit', async event => {
     const movingUp = currentScrollY < lastScrollY - 2;
     const movingDown = currentScrollY > lastScrollY + 2;
     lastScrollY = currentScrollY;
-    if (movingDown) hideAnnouncement();
-    else if (movingUp) showAnnouncement();
+    if (movingUp) hideAnnouncement();
+    else if (movingDown) showAnnouncement();
   };
   window.addEventListener('scroll', handleScroll, { passive: true });
   if (window.scrollY > 160) hideAnnouncement();
