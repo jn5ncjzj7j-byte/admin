@@ -347,9 +347,7 @@ main{padding-bottom:84px}
 .status-dialog.is-closing .status-close {
   animation: none !important;
 }
-.status-dialog.is-closing {
-  pointer-events: none;
-}
+
 </style>
 </head>
 <body>
@@ -899,60 +897,26 @@ loginForm.addEventListener('submit', event => {
 (() => {
   const dialog = document.getElementById('statusDialog');
   if (!dialog) return;
-  let closing = false;
-  const closeAnimated = async () => {
-    if (!dialog.open || closing) return;
-    closing = true;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      dialog.close();
-      closing = false;
-      return;
-    }
-    dialog.classList.add('is-closing');
-    const panel = dialog.querySelector('.status-panel,.netflix-account-status');
-    const closeButton = dialog.querySelector('[data-close-status]');
-    const animations = [
-      dialog.animate(
-        [{opacity:1,transform:'translate3d(0,0,0) scale(1)'},{opacity:0,transform:'translate3d(0,14px,0) scale(.96)'}],
-        {duration:280,easing:'cubic-bezier(.7,0,.84,0)'}
-      )
-    ];
-    if (panel) animations.push(panel.animate(
-      [{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,8px,0)'}],
-      {duration:230,easing:'cubic-bezier(.7,0,.84,0)'}
-    ));
-    if (closeButton) animations.push(closeButton.animate(
-      [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(6px)'}],
-      {duration:180,easing:'ease-in'}
-    ));
-    try {
-      await Promise.all(animations.map(animation => animation.finished));
-    } catch (error) {
-    } finally {
-      animations.forEach(animation => animation.cancel());
-      if (dialog.open) dialog.close();
-      dialog.classList.remove('is-closing');
-      closing = false;
-    }
+  const closeStatus = () => {
+    if (!dialog.open) return;
+    dialog.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+    dialog.classList.remove('is-closing');
+    dialog.close();
   };
   const closeButton = dialog.querySelector('[data-close-status]');
   if (closeButton) closeButton.addEventListener('click',event => {
     event.preventDefault();
-    closeAnimated();
+    closeStatus();
   });
   dialog.addEventListener('cancel',event => {
     event.preventDefault();
-    closeAnimated();
+    closeStatus();
   });
   dialog.addEventListener('click',event => {
-    if (event.target !== dialog) return;
-    if (Date.now() - Number(dialog.dataset.openedAt || 0) < 650) return;
-    closeAnimated();
+    if (event.target === dialog) closeStatus();
   });
   dialog.addEventListener('close',() => {
     dialog.classList.remove('is-closing');
-    closing = false;
   });
 })();
 </script>],
