@@ -478,7 +478,11 @@ body.authenticated .footer{animation:admin-section-in .65s cubic-bezier(.16,1,.3
 .premium-depth .metric-value,.premium-depth .card-title,.premium-depth .panel-title{transform:translateZ(18px)}
 .premium-depth .metric-label,.premium-depth .panel-sub{transform:translateZ(10px)}
 .premium-depth:active{transition-duration:.12s}
-@media(hover:none),(pointer:coarse){.premium-depth{transform:none!important;will-change:auto}.premium-depth:before{display:none}}
+@media(hover:none),(pointer:coarse){
+  .premium-depth{touch-action:pan-y;will-change:transform;transition:transform .28s cubic-bezier(.16,1,.3,1),box-shadow .28s ease,border-color .28s ease}
+  .premium-depth:before{display:block;opacity:var(--depth-glow,0)}
+  .premium-depth.is-tilting{transform:perspective(900px) rotateX(var(--depth-rx,0deg)) rotateY(var(--depth-ry,0deg)) translate3d(0,var(--depth-lift,0px),0)!important}
+}
 @media(prefers-reduced-motion:reduce){.premium-depth,.premium-depth:before{transition:none!important;transform:none!important;will-change:auto}.premium-depth:before{display:none}}
 
 </style>
@@ -1299,38 +1303,46 @@ loginForm.addEventListener('submit', event => {
 <script>
 (()=>{
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
- const cards=document.querySelectorAll('.panel,.metric,.info-tile,.login-card,.status-panel');
+ const cards=document.querySelectorAll('.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal');
  cards.forEach(card=>card.classList.add('premium-depth'));
- if(reduce||!fine)return;
+ if(reduce)return;
  cards.forEach(card=>{
   let rect=null;
   let frame=0;
-  const move=event=>{
-   rect=rect||card.getBoundingClientRect();
-   const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-   const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+  let activePointer=null;
+  const tilt=(event)=>{
+   if(event.pointerType==='touch'&&event.buttons===0)return;
+   if(!rect)rect=card.getBoundingClientRect();
+   const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+   const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
    cancelAnimationFrame(frame);
    frame=requestAnimationFrame(()=>{
     card.style.setProperty('--depth-x',(px*100)+'%');
     card.style.setProperty('--depth-y',(py*100)+'%');
-    card.style.setProperty('--depth-rx',((.5-py)*5.5)+'deg');
-    card.style.setProperty('--depth-ry',((px-.5)*7)+'deg');
+    card.style.setProperty('--depth-rx',((.5-py)*(event.pointerType==='touch'?8:6))+'deg');
+    card.style.setProperty('--depth-ry',((px-.5)*(event.pointerType==='touch'?10:8))+'deg');
     card.style.setProperty('--depth-lift','-4px');
     card.classList.add('is-tilting');
    });
   };
   const reset=()=>{
    rect=null;
+   activePointer=null;
    cancelAnimationFrame(frame);
    card.style.setProperty('--depth-rx','0deg');
    card.style.setProperty('--depth-ry','0deg');
    card.style.setProperty('--depth-lift','0px');
    card.classList.remove('is-tilting');
   };
-  card.addEventListener('pointerenter',()=>{rect=card.getBoundingClientRect()},{passive:true});
-  card.addEventListener('pointermove',move,{passive:true});
-  card.addEventListener('pointerleave',reset,{passive:true});
+  card.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='touch'){activePointer=event.pointerId;rect=card.getBoundingClientRect()}
+  },{passive:true});
+  card.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')rect=card.getBoundingClientRect()},{passive:true});
+  card.addEventListener('pointermove',event=>{
+   if(event.pointerType!=='touch'||activePointer===event.pointerId)tilt(event);
+  },{passive:true});
+  card.addEventListener('pointerup',event=>{if(event.pointerType==='touch'&&activePointer===event.pointerId)reset()},{passive:true});
+  card.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')reset()},{passive:true});
   card.addEventListener('pointercancel',reset,{passive:true});
  });
 })();
