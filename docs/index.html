@@ -1184,7 +1184,7 @@ loginForm.addEventListener('submit', event => {
       trigger.disabled = select.disabled;
       wrapper.classList.toggle('is-disabled',select.disabled);
       menu.replaceChildren();
-      const available = options().filter(option => !option.hidden && !option.disabled && option.value !== '' && option.dataset.placeholder !== 'true');
+      const available = options().filter(option => option !== current && !option.hidden && !option.disabled && option.value !== '' && option.dataset.placeholder !== 'true');
       if (!available.length) {
         const empty = document.createElement('div');
         empty.className = 'custom-select-empty';
