@@ -1318,7 +1318,7 @@ loginForm.addEventListener('submit', event => {
 <script>
 (()=>{
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const surfaces=document.querySelectorAll('header,nav,main,section,article,aside,form,fieldset,details,summary,dialog,button,input,select,textarea,a,label,[role="button"],[role="tab"],[role="menuitem"],.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal,.control,.btn,.button,.chip,.tab,.nav-item,.info-row,.metric-value,.custom-select-trigger,.text-button,.submit,.netflix-paid-button,.status-open,.status-close');
+ const surfaces=[...document.querySelectorAll('.login-card,.status-panel,.panel,.metric')].filter(el=>!el.parentElement.closest('.premium-depth'));
  surfaces.forEach(el=>el.classList.add('premium-depth'));
  let audio=null;
  const getAudio=()=>{
