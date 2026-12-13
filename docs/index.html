@@ -1382,39 +1382,36 @@ loginForm.addEventListener('submit', event => {
  surfaces.forEach(el=>el.classList.add('premium-depth'));
  let audio=null;
  const getAudio=()=>{
-  if(!audio){
-   const Audio=window.AudioContext||window.webkitAudioContext;
-   if(!Audio)return null;
-   audio=new Audio();
-  }
-  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  if(audio)return audio;
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return null;
+  audio=new Audio();
   return audio;
  };
- let lastTiltSound=0;
- const tiltTone=()=>{const now=performance.now();if(now-lastTiltSound>450){lastTiltSound=now;tone('tilt')}};
- const tone=(kind)=>{
+ const tone=()=>{
   const ctx=getAudio();
   if(!ctx)return;
   const play=()=>{
+   if(ctx.state!=='running')return;
    const now=ctx.currentTime;
    const osc=ctx.createOscillator();
    const gain=ctx.createGain();
    const filter=ctx.createBiquadFilter();
    filter.type='lowpass';
-   filter.frequency.setValueAtTime(kind==='tilt'?1500:2100,now);
-   osc.type=kind==='tilt'?'sine':'triangle';
-   osc.frequency.setValueAtTime(kind==='tilt'?360:520,now);
-   osc.frequency.exponentialRampToValueAtTime(kind==='tilt'?620:760,now+(kind==='tilt'?.16:.075));
+   filter.frequency.setValueAtTime(1250,now);
+   osc.type='sine';
+   osc.frequency.setValueAtTime(680,now);
+   osc.frequency.exponentialRampToValueAtTime(510,now+.052);
    gain.gain.setValueAtTime(.0001,now);
-   gain.gain.exponentialRampToValueAtTime(kind==='tilt'?.026:.035,now+.012);
-   gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='tilt'?.2:.11));
+   gain.gain.exponentialRampToValueAtTime(.009,now+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.065);
    osc.connect(filter);
    filter.connect(gain);
    gain.connect(ctx.destination);
    osc.start(now);
-   osc.stop(now+(kind==='tilt'?.21:.12));
+   osc.stop(now+.07);
   };
-  if(ctx.state==='suspended'){
+  if(ctx.state==='suspended'||ctx.state==='interrupted'){
    ctx.resume().then(play).catch(()=>{});
    return;
   }
@@ -1424,8 +1421,13 @@ loginForm.addEventListener('submit', event => {
   const button=event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],.btn,.button,.control,.chip,.tab,.submit,.text-button,.netflix-paid-button,.status-open,.status-close');
   if(button){
    button.classList.add('depth-pressing');
-   tone('press');
+   tone();
   }
+ },true);
+ document.addEventListener('click',event=>{
+  if(event.detail!==0)return;
+  const button=event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],.btn,.button,.submit,.text-button,.netflix-paid-button,.status-open,.status-close');
+  if(button)tone();
  },true);
  const releasePress=()=>document.querySelectorAll('.depth-pressing').forEach(el=>el.classList.remove('depth-pressing'));
  document.addEventListener('pointerup',releasePress,true);
@@ -1476,7 +1478,6 @@ loginForm.addEventListener('submit', event => {
    holdTimer=setTimeout(()=>{
     if(activePointer===event.pointerId){
      tiltStarted=true;
-     tiltTone();
      apply({clientX:startX,clientY:startY});
     }
    },180);
@@ -1497,7 +1498,6 @@ loginForm.addEventListener('submit', event => {
    }
    if(!tiltStarted){
     tiltStarted=true;
-    tiltTone();
    }
    apply(event);
   },{passive:true});
