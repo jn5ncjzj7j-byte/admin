@@ -482,6 +482,62 @@ body.authenticated .footer{animation:admin-section-in .65s cubic-bezier(.16,1,.3
 @media(prefers-reduced-motion:reduce){.premium-depth,.premium-depth:before{transition:none!important;transform:none!important;will-change:auto}.premium-depth:before{display:none}}
 
 </style>
+
+<style id="premium-status-and-depth">
+.status-dialog{
+  position:fixed!important;
+  inset:0!important;
+  margin:auto!important;
+  max-height:min(84dvh,760px)!important;
+  max-height:min(84vh,760px)!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  z-index:10000;
+}
+.status-dialog[open]{
+  transform:translateZ(0);
+}
+.status-dialog .status-panel{
+  transform-style:preserve-3d;
+}
+@media(hover:hover) and (pointer:fine){
+  .panel,.metric,.info-tile{
+    transform:perspective(1100px) translateZ(0);
+    transition:transform .42s cubic-bezier(.16,1,.3,1),box-shadow .42s cubic-bezier(.16,1,.3,1),border-color .32s ease,background .32s ease;
+  }
+  .panel:hover,.metric:hover,.info-tile:hover{
+    transform:perspective(1100px) translateY(-5px) rotateX(.45deg);
+    box-shadow:0 24px 58px rgba(0,0,0,.38),0 8px 28px rgba(229,9,20,.09),inset 0 1px rgba(255,255,255,.09);
+    border-color:rgba(255,255,255,.2);
+  }
+  .status-open:hover,.submit:hover,.netflix-paid-button:hover,.status-close:hover{
+    filter:brightness(1.12);
+    box-shadow:0 12px 34px rgba(229,9,20,.22),inset 0 1px rgba(255,255,255,.22);
+  }
+}
+.status-dialog::backdrop{
+  background:rgba(0,0,0,.78)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.status-dialog[open]{
+  animation:premium-dialog-in .46s cubic-bezier(.16,1,.3,1) both;
+}
+.status-dialog .status-panel{
+  background-image:radial-gradient(ellipse at 50% 0,rgba(229,9,20,.2),transparent 62%),linear-gradient(145deg,#242424,#101010);
+}
+.status-open{
+  box-shadow:0 8px 28px rgba(229,9,20,.16),inset 0 1px rgba(255,255,255,.16);
+}
+@media(max-width:600px){
+  .status-dialog{width:calc(100% - 20px)!important;max-height:calc(100dvh - 24px)!important;max-height:calc(100vh - 24px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .panel,.metric,.info-tile,.status-open,.submit,.netflix-paid-button,.status-close{transition:none!important;transform:none!important}
+  .status-dialog[open]{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <div class="login-gate"><form class="login-card" id="loginForm" autocomplete="off"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p><input id="loginPassword" type="password" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
