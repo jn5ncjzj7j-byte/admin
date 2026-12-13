@@ -1507,5 +1507,12 @@ loginForm.addEventListener('submit', event => {
  });
 })();
 </script>
+<style id="admin-status-close-match">
+.status-dialog.is-closing{animation:adminDialogEnter .34s var(--premium-ease) reverse both;pointer-events:none}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-in .38s ease reverse both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status{animation:premium-enter .65s var(--motion-ease) reverse both}
+.status-dialog.is-closing .status-close{animation:premium-enter .7s var(--motion-ease) reverse both}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing,.status-dialog.is-closing::backdrop,.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close{animation:none!important}}
+</style>
 </body>
 </html>
