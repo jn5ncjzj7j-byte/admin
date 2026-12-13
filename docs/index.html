@@ -1300,18 +1300,78 @@ loginForm.addEventListener('submit', event => {
 </script>
 
 
+
+<style id="premium-3d-audio">
+.premium-depth{position:relative;isolation:isolate;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;transition:transform .48s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .42s,filter .35s}
+.premium-depth:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--depth-glow,0);background:radial-gradient(420px circle at var(--depth-x,50%) var(--depth-y,50%),rgba(255,255,255,.17),rgba(229,9,20,.075) 30%,transparent 72%);transition:opacity .28s;z-index:0}
+.premium-depth>*{position:relative;z-index:1}
+.premium-depth.is-tilting{transform:perspective(1000px) rotateX(var(--depth-rx,0deg)) rotateY(var(--depth-ry,0deg)) translate3d(0,var(--depth-lift,-3px),0)}
+.premium-depth.is-tilting{border-color:rgba(255,255,255,.22);box-shadow:0 24px 58px rgba(0,0,0,.34),0 7px 24px rgba(229,9,20,.1),inset 0 1px rgba(255,255,255,.12)}
+.premium-depth .metric-value,.premium-depth .card-title,.premium-depth .panel-title{transform:translateZ(18px)}
+.premium-depth .metric-label,.premium-depth .panel-sub{transform:translateZ(10px)}
+.depth-pressing{filter:brightness(1.16);transform:translateY(1px) scale(.975)!important;transition:transform .12s ease,filter .12s ease!important}
+@media(hover:hover) and (pointer:fine){.premium-depth:hover{--depth-glow:1}}
+@media(hover:none),(pointer:coarse){.premium-depth{touch-action:pan-y;transition:transform .42s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}.premium-depth:before{display:block}.premium-depth.is-tilting{transform:perspective(900px) rotateX(var(--depth-rx,0deg)) rotateY(var(--depth-ry,0deg)) translate3d(0,var(--depth-lift,-3px),0)!important}}
+@media(prefers-reduced-motion:reduce){.premium-depth,.premium-depth:before,.depth-pressing{transition:none!important;transform:none!important;will-change:auto}.premium-depth:before{display:none}}
+</style>
+
 <script>
 (()=>{
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const cards=document.querySelectorAll('.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal');
- cards.forEach(card=>card.classList.add('premium-depth'));
+ const surfaces=document.querySelectorAll('header,nav,main,section,article,aside,form,fieldset,details,summary,dialog,button,input,select,textarea,a,label,[role="button"],[role="tab"],[role="menuitem"],.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal,.control,.btn,.button,.chip,.tab,.nav-item,.info-row,.metric-value,.custom-select-trigger,.text-button,.submit,.netflix-paid-button,.status-open,.status-close');
+ surfaces.forEach(el=>el.classList.add('premium-depth'));
+ let audio=null;
+ const getAudio=()=>{
+  if(!audio){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)return null;
+   audio=new Audio();
+  }
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  return audio;
+ };
+ const tone=(kind)=>{
+  const ctx=getAudio();
+  if(!ctx)return;
+  const now=ctx.currentTime;
+  const osc=ctx.createOscillator();
+  const gain=ctx.createGain();
+  const filter=ctx.createBiquadFilter();
+  filter.type='lowpass';
+  filter.frequency.setValueAtTime(kind==='tilt'?1500:2100,now);
+  osc.type=kind==='tilt'?'sine':'triangle';
+  osc.frequency.setValueAtTime(kind==='tilt'?360:520,now);
+  osc.frequency.exponentialRampToValueAtTime(kind==='tilt'?620:760,now+(kind==='tilt'?.16:.075));
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(kind==='tilt'?.026:.035,now+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='tilt'?.2:.11));
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now+(kind==='tilt'?.21:.12));
+ };
+ document.addEventListener('pointerdown',event=>{
+  const button=event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],.btn,.button,.control,.chip,.tab,.submit,.text-button,.netflix-paid-button,.status-open,.status-close');
+  if(button){
+   button.classList.add('depth-pressing');
+   tone('press');
+  }
+ },true);
+ const releasePress=()=>document.querySelectorAll('.depth-pressing').forEach(el=>el.classList.remove('depth-pressing'));
+ document.addEventListener('pointerup',releasePress,true);
+ document.addEventListener('pointercancel',releasePress,true);
+ document.addEventListener('click',releasePress,true);
  if(reduce)return;
- cards.forEach(card=>{
+ surfaces.forEach(card=>{
   let rect=null;
   let frame=0;
   let activePointer=null;
-  const tilt=(event)=>{
-   if(event.pointerType==='touch'&&event.buttons===0)return;
+  let holdTimer=0;
+  let startX=0;
+  let startY=0;
+  let tiltStarted=false;
+  const apply=(event)=>{
    if(!rect)rect=card.getBoundingClientRect();
    const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
    const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
@@ -1319,31 +1379,62 @@ loginForm.addEventListener('submit', event => {
    frame=requestAnimationFrame(()=>{
     card.style.setProperty('--depth-x',(px*100)+'%');
     card.style.setProperty('--depth-y',(py*100)+'%');
-    card.style.setProperty('--depth-rx',((.5-py)*(event.pointerType==='touch'?8:6))+'deg');
-    card.style.setProperty('--depth-ry',((px-.5)*(event.pointerType==='touch'?10:8))+'deg');
-    card.style.setProperty('--depth-lift','-4px');
+    card.style.setProperty('--depth-rx',((.5-py)*7)+'deg');
+    card.style.setProperty('--depth-ry',((px-.5)*9)+'deg');
+    card.style.setProperty('--depth-lift','-3px');
+    card.style.setProperty('--depth-glow','1');
     card.classList.add('is-tilting');
    });
   };
   const reset=()=>{
+   clearTimeout(holdTimer);
    rect=null;
    activePointer=null;
+   tiltStarted=false;
    cancelAnimationFrame(frame);
    card.style.setProperty('--depth-rx','0deg');
    card.style.setProperty('--depth-ry','0deg');
    card.style.setProperty('--depth-lift','0px');
+   card.style.setProperty('--depth-glow','0');
    card.classList.remove('is-tilting');
   };
   card.addEventListener('pointerdown',event=>{
-   if(event.pointerType==='touch'){activePointer=event.pointerId;rect=card.getBoundingClientRect()}
+   if(event.pointerType!=='touch')return;
+   activePointer=event.pointerId;
+   startX=event.clientX;
+   startY=event.clientY;
+   rect=card.getBoundingClientRect();
+   holdTimer=setTimeout(()=>{
+    if(activePointer===event.pointerId){
+     tiltStarted=true;
+     tone('tilt');
+     apply({clientX:startX,clientY:startY});
+    }
+   },180);
   },{passive:true});
-  card.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')rect=card.getBoundingClientRect()},{passive:true});
   card.addEventListener('pointermove',event=>{
-   if(event.pointerType!=='touch'||activePointer===event.pointerId)tilt(event);
+   if(event.pointerType==='touch'){
+    if(activePointer!==event.pointerId)return;
+    if(!tiltStarted){
+     if(Math.abs(event.clientX-startX)>8||Math.abs(event.clientY-startY)>8){
+      clearTimeout(holdTimer);
+      activePointer=null;
+      rect=null;
+     }
+     return;
+    }
+    apply(event);
+    return;
+   }
+   if(!tiltStarted){
+    tiltStarted=true;
+    tone('tilt');
+   }
+   apply(event);
   },{passive:true});
   card.addEventListener('pointerup',event=>{if(event.pointerType==='touch'&&activePointer===event.pointerId)reset()},{passive:true});
+  card.addEventListener('pointercancel',event=>{if(event.pointerType!=='touch'||activePointer===event.pointerId)reset()},{passive:true});
   card.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')reset()},{passive:true});
-  card.addEventListener('pointercancel',reset,{passive:true});
  });
 })();
 </script>
