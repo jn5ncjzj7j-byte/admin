@@ -1303,82 +1303,48 @@ loginForm.addEventListener('submit', event => {
 <script>
 (()=>{
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cards=document.querySelectorAll('.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal');
+ cards.forEach(card=>card.classList.add('premium-depth'));
  if(reduce)return;
- const selector='button,a,input,select,textarea,summary,[role],[tabindex],dialog,article,section,nav,header,footer,.panel,.metric,.info-tile,.login-card,.status-panel,.card,.tile,.modal,.toast,.custom-select,.custom-select-trigger,.custom-select-option,.cs,.cs-trg,.cs-opt';
- const active=new WeakMap();
- const timers=new WeakMap();
- const attach=element=>{
-  if(element.dataset.depthReady==='true')return;
-  element.dataset.depthReady='true';
-  element.classList.add('premium-depth');
-  let rect=null,frame=0,holdTimer=0,ready=false,pointerId=null,lastEvent=null;
-  const tilt=event=>{
-   if(!ready||pointerId!==event.pointerId)return;
-   rect=rect||element.getBoundingClientRect();
+ cards.forEach(card=>{
+  let rect=null;
+  let frame=0;
+  let activePointer=null;
+  const tilt=(event)=>{
+   if(event.pointerType==='touch'&&event.buttons===0)return;
+   if(!rect)rect=card.getBoundingClientRect();
    const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
    const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
    cancelAnimationFrame(frame);
    frame=requestAnimationFrame(()=>{
-    element.style.setProperty('--depth-x',(px*100)+'%');
-    element.style.setProperty('--depth-y',(py*100)+'%');
-    element.style.setProperty('--depth-rx',((.5-py)*8)+'deg');
-    element.style.setProperty('--depth-ry',((px-.5)*10)+'deg');
-    element.style.setProperty('--depth-lift','-4px');
-    element.style.setProperty('--depth-glow','1');
-    element.classList.add('is-tilting');
+    card.style.setProperty('--depth-x',(px*100)+'%');
+    card.style.setProperty('--depth-y',(py*100)+'%');
+    card.style.setProperty('--depth-rx',((.5-py)*(event.pointerType==='touch'?8:6))+'deg');
+    card.style.setProperty('--depth-ry',((px-.5)*(event.pointerType==='touch'?10:8))+'deg');
+    card.style.setProperty('--depth-lift','-4px');
+    card.classList.add('is-tilting');
    });
   };
   const reset=()=>{
-   clearTimeout(holdTimer);
-   ready=false;
-   pointerId=null;
    rect=null;
-   lastEvent=null;
+   activePointer=null;
    cancelAnimationFrame(frame);
-   element.style.setProperty('--depth-rx','0deg');
-   element.style.setProperty('--depth-ry','0deg');
-   element.style.setProperty('--depth-lift','0px');
-   element.style.setProperty('--depth-glow','0');
-   const old=timers.get(element);
-   if(old)clearTimeout(old);
-   const timer=setTimeout(()=>element.classList.remove('is-tilting'),520);
-   timers.set(element,timer);
+   card.style.setProperty('--depth-rx','0deg');
+   card.style.setProperty('--depth-ry','0deg');
+   card.style.setProperty('--depth-lift','0px');
+   card.classList.remove('is-tilting');
   };
-  element.addEventListener('pointerdown',event=>{
-   if(event.button!==undefined&&event.button!==0)return;
-   reset();
-   pointerId=event.pointerId;
-   rect=element.getBoundingClientRect();
-   holdTimer=setTimeout(()=>{
-    if(pointerId!==event.pointerId)return;
-    ready=true;
-    if(lastEvent)tilt(lastEvent);
-   },1000);
+  card.addEventListener('pointerdown',event=>{
+   if(event.pointerType==='touch'){activePointer=event.pointerId;rect=card.getBoundingClientRect()}
   },{passive:true});
-  element.addEventListener('pointermove',event=>{
-   if(pointerId!==event.pointerId)return;
-   lastEvent=event;
-   if(ready)tilt(event);
+  card.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')rect=card.getBoundingClientRect()},{passive:true});
+  card.addEventListener('pointermove',event=>{
+   if(event.pointerType!=='touch'||activePointer===event.pointerId)tilt(event);
   },{passive:true});
-  element.addEventListener('pointerup',event=>{if(pointerId===event.pointerId)reset()},{passive:true});
-  element.addEventListener('pointercancel',event=>{if(pointerId===event.pointerId)reset()},{passive:true});
-  element.addEventListener('pointerleave',event=>{if(pointerId===event.pointerId)reset()},{passive:true});
- };
- const scan=root=>{
-  if(root.nodeType!==1)return;
-  if(root.matches(selector))attach(root);
-  root.querySelectorAll(selector).forEach(attach);
-  root.querySelectorAll('body *').forEach(element=>{
-   if(element.dataset.depthReady==='true'||element.matches('script,style,svg,path,meta,link,option,body'))return;
-   const rect=element.getBoundingClientRect();
-   if(rect.width<28||rect.height<24)return;
-   const style=getComputedStyle(element);
-   const surface=style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.backgroundColor!=='transparent'||style.backgroundImage!=='none'||style.boxShadow!=='none'||['top','right','bottom','left'].some(side=>parseFloat(style['border-'+side+'-width'])>0&&style['border-'+side+'-style']!=='none');
-   if(surface)attach(element);
-  });
- };
- scan(document.body);
- new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)}))).observe(document.body,{childList:true,subtree:true});
+  card.addEventListener('pointerup',event=>{if(event.pointerType==='touch'&&activePointer===event.pointerId)reset()},{passive:true});
+  card.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')reset()},{passive:true});
+  card.addEventListener('pointercancel',reset,{passive:true});
+ });
 })();
 </script>
 </body>
