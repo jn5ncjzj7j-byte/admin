@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#080808">
 <meta name="description" content="Netflix membership administration">
 <title>Netflix Admin</title>
 <link rel="icon" type="image/png" href="icon.png">
@@ -14,579 +14,1180 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0a0a0a;--s1:#141414;--s2:#1d1d1d;--line:rgba(255,255,255,.09);--tx:#f5f5f1;--mu:#9d9d9d;--red:#e50914;--red2:#ff3b46;--grn:#46d369;--e:cubic-bezier(.16,1,.3,1);--pad:max(5vw,20px)}
+:root{color-scheme:dark;--bg:#080808;--panel:#181818;--panel2:#222;--line:rgba(255,255,255,.1);--text:#f5f5f1;--muted:#aaa;--red:#e50914;--green:#46d369}
 *{box-sizing:border-box}
-html{background:var(--bg);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--tx);font:400 15px/1.55 Kanit,system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-body:has(dialog[open]){overflow:hidden}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-svg{display:block}
-[hidden]{display:none!important}
-.glow{position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 34% at 72% 8%,rgba(229,9,20,.22),transparent 70%),radial-gradient(34% 30% at 8% 88%,rgba(140,8,20,.15),transparent 70%);animation:drift 24s ease-in-out infinite alternate;will-change:transform}
-@keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.06)}}
-@keyframes rise{from{opacity:0;transform:translate3d(0,20px,0)}}
-@keyframes pop{0%{opacity:.3;transform:translate3d(0,8px,0)}100%{opacity:1;transform:none}}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Kanit,sans-serif;background:#080808}
+button,input,select{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
+.nav{height:76px;padding:0 max(5vw,22px);display:flex;align-items:center;gap:34px;background:linear-gradient(180deg,rgba(0,0,0,.96),rgba(0,0,0,.72));position:relative;z-index:2}
+.logo{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center}.logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}
+.nav-title{font-size:15px;color:#eee;font-weight:500}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px;color:#ccc;font-size:12px}
+.avatar{width:31px;height:31px;border-radius:5px;background:linear-gradient(135deg,#e50914,#65050a);display:grid;place-items:center;font-weight:700}
+.hero{min-height:390px;padding:54px max(5vw,22px) 72px;position:relative;overflow:hidden;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,.94) 35%,rgba(8,8,8,.25) 100%),linear-gradient(0deg,#080808 0%,transparent 65%),radial-gradient(ellipse at 78% 35%,#7c0710 0%,#35070b 25%,#141010 54%,#080808 78%)}
+.hero:before{content:"N";position:absolute;right:9%;top:-105px;font-family:Arial,sans-serif;font-size:510px;line-height:1;font-weight:900;letter-spacing:-45px;color:rgba(229,9,20,.13);transform:scaleX(.78);pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:690px}
+.kicker{display:flex;align-items:center;gap:9px;color:#ff6871;font-size:11px;letter-spacing:2px;font-weight:600}
+.kicker:before{content:"";height:2px;width:25px;background:var(--red)}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:15px 0 12px;font-weight:700;letter-spacing:-1px}
+.hero p{max-width:520px;margin:0;color:#c4c4c4;font-size:15px;line-height:1.8;font-weight:300}
+.hero-meta{display:flex;gap:10px;align-items:center;margin-top:23px;color:#ddd;font-size:12px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #46d369}
+main{width:min(1180px,calc(100% - 44px));margin:-35px auto 0;position:relative;z-index:1;padding-bottom:60px}
+.section-heading{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:20px;font-weight:600}
+.section-heading:before{content:"";width:4px;height:22px;background:var(--red);border-radius:4px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:18px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:8px;background:linear-gradient(145deg,#202020,#141414);box-shadow:0 18px 50px #0007;overflow:hidden}
+.panel-head{padding:21px 23px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-title{font-size:16px;font-weight:600}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.panel-body{padding:22px 23px 24px}
+.status-panel{position:relative;z-index:6;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:8px;width:100%;margin:0;padding:20px 16px;border:0;border-bottom:1px solid #ffffff18;border-radius:0;background:linear-gradient(110deg,#30090d,#151010 58%,#1b1112);text-align:center}.status-panel .status-label,.status-panel .netflix-status-value,.status-panel .netflix-status-date{display:block;width:100%;margin:0;font-size:16px;line-height:1.65;overflow-wrap:anywhere}.status-panel .status-label{color:#e2c5c7}.status-panel .netflix-status-value{font-weight:700}.status-panel .netflix-paid-button{width:auto;min-width:210px;height:42px;margin:5px 0 0;padding:0 18px;font-size:15px}
+.status-label{font-size:12px;color:#d7b7b9}
+.netflix-status-value{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:.1px}
+.netflix-status-value.paid{color:var(--green)}
+.netflix-status-value.unpaid{color:#ff626b}
+.netflix-status-date{font-size:11px;color:#aaa;margin-top:3px}
+.netflix-paid-button{margin-top:14px;width:100%;height:43px;border:0;border-radius:4px;background:var(--red);color:white;font-weight:600;cursor:pointer;transition:filter .2s}
+.netflix-paid-button:hover{filter:brightness(1.15)}
+.netflix-paid-button:disabled{opacity:.55;cursor:wait}
+.field{margin:0 0 18px}
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+label{font-size:13px;color:#e5e5e5;font-weight:500}
+.field-hint,.amount-note{font-size:11px;color:#888}
+.control-wrap{position:relative}
+.control{width:100%;height:49px;padding:11px 14px;border:1px solid #444;border-radius:4px;outline:none;color:#fff;background:#101010;transition:border .18s,box-shadow .18s}
+.control:focus{border-color:#e50914;box-shadow:0 0 0 2px #e5091428}
+.control::placeholder{color:#777}
+select.control{appearance:none;padding-right:40px}
+.select-arrow{position:absolute;right:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;color:#aaa}
+.password-input{padding-right:52px}
+.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:#aaa;display:grid;place-items:center;cursor:pointer}
+.password-toggle svg{width:18px;height:18px}
+.text-button{border:0;background:transparent;color:#ff737a;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.text-button svg{width:14px;height:14px}
+.text-button:disabled{opacity:.5;cursor:wait}
+.summary{display:none;margin:0 0 19px;padding:16px;border:1px solid #ffffff18;border-radius:6px;background:#101010}
+.summary.visible{display:block;animation:appear .2s ease}
+.summary{margin:0 0 20px;padding:0;border:0;border-radius:0;background:transparent}
+.summary-title{font-size:13px;color:#ddd;margin-bottom:14px}
+.metric-grid{gap:12px}
+.metric{padding:16px;border:1px solid #ffffff12;background:#202020}
+.metric-value{font-size:25px}
+.summary-total{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.summary-total strong{display:block;font-size:15px;font-weight:500}
+.summary-total span{display:block;margin-top:4px;color:#999;font-size:10px}
+.summary-total-value{font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.summary-total-value small{margin-left:5px;color:#aaa;font-size:11px;font-weight:400}
+.summary-placeholder{min-height:215px;display:grid;align-content:center;justify-items:center;text-align:center;color:#888}
+.placeholder-icon{font-size:31px;margin-bottom:9px}
+.summary-placeholder strong{color:#ddd;font-size:14px;font-weight:500}
+.summary-placeholder span{margin-top:6px;font-size:11px;line-height:1.7}
+.summary-title{font-size:12px;color:#ff8b91;margin-bottom:12px}
+.summary-title svg{width:15px;height:15px;vertical-align:middle;margin-right:6px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{padding:13px;border-radius:5px;background:#202020}
+.metric-label{font-size:11px;color:#999}
+.metric-value{font-size:22px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric-value.balance{color:#ff777e}
+.currency{font-size:10px;color:#999;margin-left:5px;font-weight:400}
+.amount-input{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.amount-note{margin-top:7px}
+.submit{width:100%;height:51px;border:0;border-radius:4px;background:var(--red);color:white;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 7px 20px #e5091433;transition:filter .2s,transform .2s}
+.submit:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.submit:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.submit svg{width:18px;height:18px}
+.status{display:none;align-items:flex-start;gap:9px;margin-top:15px;padding:12px;border-radius:5px;background:#202020;border:1px solid var(--line);font-size:12px;line-height:1.6;color:#ddd}
+.status.show{display:flex}
+.status.success{color:#a7f0c2;border-color:#46d36955;background:#102219}
+.status.error{color:#ffb4b8;border-color:#e5091455;background:#281114}
+.status svg{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+.side-note{padding:22px}
+.side-art{height:142px;border-radius:5px;position:relative;overflow:hidden;background:linear-gradient(115deg,#26080b,#6f0810 48%,#17090b);display:flex;align-items:center;padding:22px;margin-bottom:18px}
+.side-art:after{content:"N";position:absolute;right:18px;top:-53px;font-family:Arial,sans-serif;font-weight:900;font-size:230px;line-height:1;color:#ffffff12}
+.side-art-copy{position:relative;z-index:1}
+.side-art-copy strong{display:block;font-size:22px}
+.side-art-copy span{font-size:11px;color:#e5bfc1}
+.info-row{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff12}
+.info-row:last-child{border:0}
+.info-icon{width:34px;height:34px;flex:0 0 auto;border-radius:5px;background:#ffffff0d;display:grid;place-items:center;color:#ff737a}
+.info-icon svg{width:17px;height:17px}
+.info-copy strong{font-size:12px;display:block;font-weight:500}
+.info-copy span{font-size:11px;color:#999;line-height:1.5;display:block;margin-top:2px}
+.footer{text-align:center;color:#777;font-size:11px;padding:23px 10px 0}
+.spinner{width:17px;height:17px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{opacity:.45}}
-@keyframes shimmer{to{transform:translateX(100%)}}
-@keyframes shake{20%,60%{transform:translate3d(-6px,0,0)}40%,80%{transform:translate3d(6px,0,0)}}
-@keyframes mIn{from{opacity:0;transform:translate3d(0,26px,0) scale(.96)}}
-@keyframes mOut{to{opacity:0;transform:translate3d(0,16px,0) scale(.96)}}
-@keyframes fade{from{opacity:0}}
-@keyframes fadeOut{to{opacity:0}}
-.pop{animation:pop .5s var(--e) both}
-.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+button:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
+@media(max-width:800px){.dashboard-grid{grid-template-columns:1fr}.hero{min-height:350px}.hero:before{right:-8%;font-size:420px}main{margin-top:-28px}}
+@media(max-width:520px){.nav{height:64px;padding:0 17px;gap:17px}.logo{font-size:30px}.nav-title{font-size:13px}.nav-right{font-size:0}.hero{min-height:320px;padding:42px 22px 65px}.hero p{font-size:13px}main{width:calc(100% - 26px)}.panel-head{padding:18px}.panel-body{padding:17px}.side-note{padding:17px}.section-heading{font-size:18px}.metric-value{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-.gate{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;transition:opacity .5s var(--e),visibility .5s}
-body.authenticated .gate{opacity:0;visibility:hidden;pointer-events:none}
-.login{width:min(420px,100%);padding:38px 30px 28px;border-radius:22px;text-align:center;background:linear-gradient(160deg,#1f1f1f,#111);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(229,9,20,.1);animation:rise .8s var(--e) backwards;transition:transform .5s var(--e),opacity .4s}
-body.authenticated .login{opacity:0;transform:translate3d(0,-18px,0) scale(.96)}
-.login.shake{animation:shake .4s ease}
-.login-logo{width:76px;height:76px;object-fit:contain;border-radius:16px;filter:drop-shadow(0 10px 22px rgba(229,9,20,.35))}
-.login h2{margin:14px 0 6px;font-size:24px;font-weight:600;letter-spacing:-.3px}
-.login p{margin:0 0 24px;color:var(--mu);font-size:13px;line-height:1.7}
-.pw{position:relative}
-.pw .in{padding-right:52px}
-.eye{position:absolute;right:6px;top:50%;width:42px;height:42px;margin-top:-21px;border:0;border-radius:10px;background:none;color:var(--mu);display:grid;place-items:center;transition:color .2s,background .2s}
-.eye:hover{color:#fff;background:rgba(255,255,255,.06)}
-.eye svg{width:19px;height:19px}
-.err{min-height:22px;margin-top:12px;color:#ff8a90;font-size:12px}
-.login .btn{margin-top:14px}
+body:not(.authenticated) .nav,body:not(.authenticated) .hero,body:not(.authenticated) main{display:none}
+.login-gate{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#39080d,#080808 65%)}
+body:not(.authenticated) .login-gate{display:grid}
+.login-card{width:min(430px,100%);padding:32px;border:1px solid #ffffff1c;border-radius:10px;background:#171717;box-shadow:0 24px 80px #000b}
+.login-logo{display:flex;justify-content:center;align-items:center;margin-bottom:8px}.login-logo img{width:76px;height:76px;object-fit:contain;border-radius:14px}
+.login-card h2{text-align:center;margin:8px 0 4px;font-size:23px}
+.login-card p{text-align:center;color:#999;font-size:12px;margin:0 0 24px}
+.login-card input{width:100%;height:49px;padding:12px 14px;border:1px solid #444;border-radius:4px;background:#090909;color:#fff;outline:none}
+.login-card input:focus{border-color:var(--red)}
+.login-card button{width:100%;height:48px;margin-top:14px;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.login-error{min-height:20px;margin-top:10px;color:#ff858b;font-size:12px;text-align:center}
+#adminPasswordField{display:none}
 
-.app{display:none}
-body.authenticated .app{display:block}
-.nav{position:sticky;top:0;z-index:20;height:calc(68px + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--pad) 0;display:flex;align-items:center;gap:14px;background:rgba(10,10,10,.93);border-bottom:1px solid var(--line);animation:rise .7s var(--e) backwards}
-.logo{width:38px;height:38px;object-fit:contain;border-radius:8px;transition:transform .4s var(--e)}
-.logo:hover{transform:rotate(-6deg) scale(1.06)}
-.nav-title{font-weight:600;letter-spacing:1.5px;font-size:14px}
-.nav-r{margin-left:auto;display:flex;align-items:center;gap:14px}
-.nav-note{color:var(--mu);font-size:12px}
-.avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#e50914,#6a050b)}
-.chip{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 15px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(255,255,255,.04);font-size:13px;font-weight:500;transition:background .25s,border-color .25s,transform .2s var(--e)}
-.chip:hover{background:rgba(229,9,20,.16);border-color:rgba(229,9,20,.6)}
-.chip:active{transform:scale(.97)}
-.dot{width:8px;height:8px;border-radius:50%;background:#777;transition:background .5s,box-shadow .5s}
-[data-paid="1"] .dot,.dot.on{background:var(--grn);box-shadow:0 0 10px var(--grn)}
-[data-paid="0"] .dot{background:var(--red2);box-shadow:0 0 10px var(--red2)}
-.hero{position:relative;overflow:hidden;padding:clamp(38px,7vw,78px) var(--pad) clamp(70px,9vw,100px)}
-.hero>*{animation:rise .9s var(--e) backwards}
-.hero .k{animation-delay:.08s}.hero h1{animation-delay:.16s}.hero p{animation-delay:.24s}.hero .meta{animation-delay:.32s}
-.k{display:flex;align-items:center;gap:10px;color:#ff6b74;font-size:11px;font-weight:600;letter-spacing:2.4px}
-.k:before{content:"";width:26px;height:2px;background:var(--red);box-shadow:0 0 14px var(--red)}
-h1{margin:14px 0 12px;font-size:clamp(34px,6vw,62px);line-height:1.06;font-weight:700;letter-spacing:-1.2px;text-wrap:balance}
-.hero p{max-width:520px;margin:0;color:#c8c8c8;font-weight:300;font-size:15px;line-height:1.8}
-.meta{display:flex;align-items:center;gap:10px;margin-top:22px;color:#ddd;font-size:12px}
-.ribbon{position:absolute;right:max(7vw,24px);top:50%;width:150px;height:210px;margin-top:-105px;opacity:.9;animation:rise 1.2s var(--e) .2s backwards;pointer-events:none}
-.ribbon i{position:absolute;inset:0;animation:pulse 7s ease-in-out infinite}
-.ribbon i:nth-child(1){background:linear-gradient(#8a050c,#4a0208);clip-path:polygon(0 0,32% 0,32% 100%,0 100%)}
-.ribbon i:nth-child(2){background:linear-gradient(#8a050c,#4a0208);clip-path:polygon(68% 0,100% 0,100% 100%,68% 100%)}
-.ribbon i:nth-child(3){background:linear-gradient(#ff2a36,#c20812);clip-path:polygon(0 0,32% 0,100% 100%,68% 100%)}
-main{width:min(1180px,calc(100% - 2 * var(--pad)));margin:-48px auto 0;padding-bottom:64px;position:relative}
-h2.sec{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:clamp(19px,2.4vw,24px);font-weight:600}
-h2.sec:before{content:"";width:4px;height:22px;border-radius:4px;background:var(--red)}
-.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
-.card{background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.05);transition:border-color .3s,box-shadow .3s}
-@media(hover:hover){.card:hover{border-color:rgba(229,9,20,.32);box-shadow:0 26px 60px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.07)}}
-.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 26px 18px;border-bottom:1px solid var(--line)}
-.ct{font-size:16px;font-weight:600}.cs{margin-top:2px;color:var(--mu);font-size:12px}
-.cb{padding:24px 26px 28px}
-.reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity .7s var(--e),transform .7s var(--e),border-color .3s,box-shadow .3s;transition-delay:calc(var(--i,0) * 80ms),calc(var(--i,0) * 80ms),0s,0s}
-.reveal.in{opacity:1;transform:none}
+.status-following{position:fixed!important;top:0;left:0;right:0;width:100%;z-index:50!important;margin:0!important;box-shadow:0 14px 42px #000b;opacity:0;pointer-events:none;transform:translate3d(0,-110%,0);transition:transform .48s cubic-bezier(.22,1,.36,1),opacity .38s ease;will-change:transform,opacity}
+.status-following.is-visible{opacity:1;pointer-events:auto;transform:translate3d(0,0,0)}
+.status-top-hidden{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.status-following{transition:none}}
 
-.field{margin:0 0 20px}
-.lr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-label{font-size:13px;font-weight:500}
-.hint,.note{color:#8a8a8a;font-size:11px}
-.note{margin-top:8px}
-.in{width:100%;height:54px;padding:0 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;outline:0;background:#0e0e0e;transition:border-color .2s,box-shadow .2s,background .2s}
-.in::placeholder{color:#6f6f6f}
-.in:focus{border-color:var(--red2);background:#121212;box-shadow:0 0 0 4px rgba(229,9,20,.16)}
-.amt{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
-.link{display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border:0;background:none;color:#ff737a;font-size:12px;transition:color .2s,opacity .2s}
-.link:hover{color:#fff}.link:disabled{opacity:.5;cursor:wait}
-.link svg{width:14px;height:14px;transition:transform .6s var(--e)}
-.link:hover:not(:disabled) svg{transform:rotate(180deg)}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 24px;border:0;border-radius:12px;color:#fff;font-weight:600;background:linear-gradient(120deg,#c20812,var(--red) 50%,#ff2a36);box-shadow:0 10px 26px rgba(229,9,20,.28),inset 0 1px rgba(255,255,255,.2);transition:transform .25s var(--e),box-shadow .25s,filter .25s,opacity .25s,background .3s}
-.btn.block{width:100%}
-@media(hover:hover){.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 16px 34px rgba(229,9,20,.38),inset 0 1px rgba(255,255,255,.25)}}
-.btn:active:not(:disabled){transform:scale(.98)}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.btn.ghost{background:#252525;border:1px solid var(--line);box-shadow:none}
-.btn.ok{background:linear-gradient(120deg,#12602c,#1e8f43);box-shadow:0 10px 26px rgba(30,143,67,.28)}
-.btn svg{width:18px;height:18px}
-.spin{width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
+.status-open{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:8px 15px;border:1px solid rgba(255,255,255,.22);border-radius:5px;background:rgba(229,9,20,.16);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.status-open:hover{background:rgba(229,9,20,.32);border-color:#e50914}
+.status-dialog{width:min(520px,calc(100% - 28px));max-width:none;max-height:calc(100% - 36px);padding:0;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#141414;color:#fff;box-shadow:0 24px 90px #000c;overflow:auto}
+.status-dialog::backdrop{background:rgba(0,0,0,.76);backdrop-filter:blur(5px)}
+.status-dialog .status-panel,.status-dialog .netflix-account-status{position:static!important;display:grid;gap:10px;width:100%;margin:0;padding:26px 20px;border:0;border-radius:0;box-shadow:none;opacity:1;transform:none;pointer-events:auto}
+.status-close{display:block;width:calc(100% - 40px);height:42px;margin:0 20px 20px;border:1px solid #555;border-radius:5px;background:#292929;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:600px){.status-open{font-size:12px;padding:7px 10px}.status-dialog .status-panel,.status-dialog .netflix-account-status{padding:22px 15px}}
 
-.sum{margin-bottom:22px}
-.sum>*{display:none}
-.sum[data-state=empty]>.empty{display:grid}
-.sum[data-state=loading]>.skel{display:block}
-.sum[data-state=data]>.data{display:block;animation:pop .6s var(--e) both}
-.empty{min-height:200px;place-content:center;justify-items:center;text-align:center;color:#888}
-.empty b{margin:8px 0 4px;color:#ddd;font-weight:500;font-size:14px}.empty span{font-size:12px;line-height:1.7}
-.empty svg{width:34px;height:34px;color:#555}
-.sk{position:relative;overflow:hidden;border-radius:10px;background:#242424}
-.sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:shimmer 1.3s infinite}
-.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{padding:16px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:linear-gradient(160deg,#262626,#1a1a1a)}
-.ml{color:var(--mu);font-size:12px}
-.mv{margin-top:4px;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.mv.bal{color:#ff777e}
-.mv small,.tv small{margin-left:5px;color:var(--mu);font-size:11px;font-weight:400}
-.total{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.total strong{display:block;font-weight:500}.total span{display:block;color:#8a8a8a;font-size:11px}
-.tv{font-size:clamp(28px,4vw,36px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-.info{display:flex;gap:13px;padding:14px 0;border-top:1px solid var(--line)}
-.ii{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06);color:#ff737a}
-.ii svg{width:18px;height:18px}
-.info strong{display:block;font-size:13px;font-weight:500}.info span{display:block;margin-top:2px;color:#999;font-size:12px;line-height:1.55}
-.footer{padding:28px 10px 0;text-align:center;color:#6f6f6f;font-size:11px}
 
-.nsel{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);opacity:0;pointer-events:none}
-.cs-trg{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 16px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:linear-gradient(160deg,#242424,#121212);text-align:left;transition:border-color .25s,box-shadow .25s}
-.cs-trg:hover:not(:disabled),.cs.open .cs-trg{border-color:var(--red2);box-shadow:0 0 0 4px rgba(229,9,20,.14)}
-.cs-trg:disabled{opacity:.55;cursor:wait}
-.cs.ph .cs-lbl{color:rgba(255,255,255,.5)}
-.cs-lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cs-chev{width:18px;height:18px;flex:none;color:#ff737a;transition:transform .3s var(--e)}
-.cs.open .cs-chev{transform:rotate(180deg)}
-.cs-menu{position:fixed;z-index:50;overflow:auto;padding:6px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#1b1b1b;box-shadow:0 24px 70px rgba(0,0,0,.75);opacity:0;transform:translate3d(0,-6px,0) scale(.98);transform-origin:top;transition:opacity .2s,transform .25s var(--e);overscroll-behavior:contain}
-.cs-menu.show{opacity:1;transform:none}
-.cs-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 13px;border:0;border-radius:9px;background:none;color:#ddd;font-size:14px;text-align:left;transition:background .15s,color .15s}
-.cs-opt:hover,.cs-opt:focus-visible{background:rgba(229,9,20,.18);color:#fff;outline:0}
-.cs-opt[aria-selected=true]{background:linear-gradient(100deg,rgba(229,9,20,.28),rgba(229,9,20,.06));color:#fff}
-.cs-opt[aria-selected=true]:after{content:"✓";color:#ff6871;font-weight:700}
-.cs-empty{padding:14px;color:#999;font-size:12px;text-align:center}
+:root{--premium-red:#e50914;--premium-red-soft:#ff3540;--premium-glow:rgba(229,9,20,.28);--premium-edge:rgba(255,255,255,.12)}
+html{scroll-behavior:smooth}
+body{isolation:isolate;overflow-x:hidden;background:radial-gradient(ellipse at 50% -18%,rgba(117,12,24,.22),transparent 42%),radial-gradient(ellipse at 100% 62%,rgba(70,8,15,.12),transparent 38%),#080808}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+.nav{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.055)}
+.logo img,.brand-logo-image{filter:drop-shadow(0 5px 14px rgba(229,9,20,.28));transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s}
+.logo img:hover,.brand:hover .brand-logo-image{transform:translateY(-2px) rotate(-5deg) scale(1.07);filter:drop-shadow(0 8px 20px rgba(229,9,20,.48))}
+.hero{isolation:isolate}
+.hero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 75% 35%,rgba(229,9,20,.18),transparent 38%),linear-gradient(115deg,transparent 25%,rgba(255,255,255,.035) 48%,transparent 68%);background-size:100% 100%,220% 100%;animation:premium-sweep 13s ease-in-out infinite}
+.hero-content{z-index:1;animation:premium-rise .9s cubic-bezier(.16,1,.3,1) both}
+.hero h1{text-wrap:balance;text-shadow:0 12px 38px rgba(0,0,0,.5)}
+.hero-copy,.hero p{color:#d2d2d2}
+.hero-art{transform-style:preserve-3d;animation:premium-float 8s ease-in-out infinite;box-shadow:0 35px 90px rgba(0,0,0,.55),0 0 75px rgba(229,9,20,.17),inset 0 1px rgba(255,255,255,.16)}
+.hero-art:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.13);border-radius:5px;transform:translateZ(22px);pointer-events:none}
+.hero-art:after{filter:drop-shadow(0 18px 24px rgba(0,0,0,.4));transform:translateZ(34px)}
+.kicker{letter-spacing:2.4px}
+.kicker:before{box-shadow:0 0 15px rgba(229,9,20,.7)}
+main{position:relative}
+.section-heading{letter-spacing:-.25px}
+.panel{position:relative;border:1px solid rgba(255,255,255,.095);background:linear-gradient(145deg,rgba(36,36,36,.94),rgba(15,15,15,.96));box-shadow:0 22px 60px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045);transform-style:preserve-3d;transition:border-color .35s,box-shadow .35s,transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,rgba(255,255,255,.075),transparent 24%,transparent 72%,rgba(229,9,20,.06));opacity:.65}
+.panel:hover{border-color:rgba(229,9,20,.34);box-shadow:0 30px 75px rgba(0,0,0,.4),0 0 0 1px rgba(229,9,20,.06),inset 0 1px rgba(255,255,255,.07)}
+.panel-head{position:relative;background:linear-gradient(90deg,rgba(255,255,255,.025),transparent)}
+.panel-title{letter-spacing:.1px}
+.panel-body{position:relative}
+.control,select.control,select{transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.control:focus,select:focus{background:#151515;box-shadow:0 0 0 3px rgba(229,9,20,.14),0 8px 24px rgba(0,0,0,.2);transform:translateY(-1px)}
+button,.hero-button,.pay-button{position:relative;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,filter .25s,background .25s}
+button:not(:disabled):active,.hero-button:active,.pay-button:active{transform:translateY(1px) scale(.985)}
+.submit,.pay-button,.netflix-paid-button{box-shadow:0 10px 25px rgba(229,9,20,.2),inset 0 1px rgba(255,255,255,.16);background-image:linear-gradient(110deg,#b80710,#e50914 48%,#ff2732)}
+.submit:hover,.pay-button:hover,.netflix-paid-button:hover{box-shadow:0 14px 34px rgba(229,9,20,.32),inset 0 1px rgba(255,255,255,.22);filter:brightness(1.08);transform:translateY(-2px)}
+.hero-button.primary{box-shadow:0 10px 30px rgba(255,255,255,.12),inset 0 1px rgba(255,255,255,.8)}
+.hero-button.secondary{border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+.status-open{border-color:rgba(255,255,255,.2);background:linear-gradient(135deg,rgba(229,9,20,.25),rgba(30,30,30,.7));box-shadow:0 7px 24px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+.status-open:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(229,9,20,.2)}
+.status-dialog{background:linear-gradient(145deg,#252525,#101010);box-shadow:0 35px 120px rgba(0,0,0,.78),0 0 0 1px rgba(229,9,20,.12)}
+.status-dialog .status-panel,.status-dialog .netflix-account-status{background:radial-gradient(ellipse at 50% 0,rgba(229,9,20,.18),transparent 62%),linear-gradient(145deg,#202020,#111);border-bottom:1px solid rgba(255,255,255,.09)}
+.status-close{transition:background .2s,border-color .2s,transform .2s}
+.status-close:hover{background:#383838;border-color:#777;transform:translateY(-1px)}
+.summary,.result{box-shadow:inset 0 1px rgba(255,255,255,.055),0 18px 45px rgba(0,0,0,.18)}
+.metric,.row,.info-tile,.info-row{transition:background .25s,border-color .25s,transform .25s}
+.metric:hover,.info-tile:hover{transform:translateY(-3px);background-color:rgba(255,255,255,.035)}
+.footer{border-top:1px solid rgba(255,255,255,.07)}
+[data-premium-reveal]{opacity:0;transform:translateY(22px) scale(.99);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1)}
+[data-premium-reveal].premium-in{opacity:1;transform:translateY(0) scale(1)}
+[data-premium-tilt]{transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(var(--tilt-lift,0px));}
+@keyframes premium-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes premium-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -11px;rotate:.6deg}}
+@keyframes premium-sweep{0%,100%{background-position:0 0,-90% 0}50%{background-position:0 0,90% 0}}
+@media(max-width:800px){.panel:hover{border-color:rgba(255,255,255,.095);box-shadow:0 22px 60px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.045)}}
+@media(max-width:600px){.hero-art{opacity:.32;right:-22%;width:78vw}.nav{backdrop-filter:blur(14px)}.status-open{box-shadow:0 5px 16px rgba(0,0,0,.2)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}[data-premium-reveal]{opacity:1;transform:none}}
 
-.modal{width:min(480px,calc(100% - 24px));max-height:calc(100% - 32px);padding:0;border:1px solid rgba(255,255,255,.14);border-radius:20px;background:linear-gradient(160deg,#242424,#111);color:var(--tx);box-shadow:0 40px 110px rgba(0,0,0,.8),0 0 60px rgba(229,9,20,.12);overflow:auto;overscroll-behavior:contain}
-.modal.sm{width:min(400px,calc(100% - 24px))}
-.modal::backdrop{background:rgba(0,0,0,.72)}
-.modal[open]{animation:mIn .4s var(--e) both}
-.modal[open]::backdrop{animation:fade .3s ease both}
-.modal.closing{animation:mOut .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
-.modal.closing::backdrop{animation:fadeOut .24s ease forwards}
-.m-body{display:grid;gap:10px;padding:28px 22px 22px;text-align:center}
-.m-label{color:#d9bcbe;font-size:14px}
-.nf-val{font-size:26px;font-weight:700;line-height:1.3;transition:color .4s}
-.nf-val.paid{color:var(--grn)}.nf-val.unpaid{color:#ff626b}
-.nf-date{font-size:15px}
-.nf-date.paid{color:#ffd54a}.nf-date.exp{color:#ff5b65}
-.m-body .btn{margin-top:6px}
-.m-body h3{margin:0;font-size:20px}
-.m-body p{margin:0;color:#c4c4c4;white-space:pre-line;line-height:1.7}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 
-.toast{position:fixed;inset:auto;margin:0;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;gap:10px;width:max-content;max-width:min(440px,calc(100% - 28px));padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#1f1f1f;color:#e8e8e8;font-size:13px;line-height:1.6;box-shadow:0 18px 50px rgba(0,0,0,.65);transform:translate3d(-50%,24px,0);opacity:0;transition:transform .4s var(--e),opacity .3s}
-.toast.show{transform:translate3d(-50%,0,0);opacity:1}
-.toast.success{border-color:rgba(70,211,105,.45);color:#b4f2c9}
-.toast.error{border-color:rgba(229,9,20,.6);color:#ffb4b8}
-.toast svg{width:18px;height:18px;flex:none;margin-top:2px}
+.login-gate{opacity:1;visibility:visible;transition:opacity .55s cubic-bezier(.16,1,.3,1),visibility .55s}
+.login-gate.login-exiting{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+.login-gate.login-exiting .login-card{animation:premium-login-out .52s cubic-bezier(.16,1,.3,1) both}
+@keyframes premium-login-out{0%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(0,-22px,0) scale(.94);filter:blur(7px)}}
+@keyframes premium-login-in{0%{opacity:0;transform:translate3d(0,22px,0) scale(.96);filter:blur(7px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+body.authenticated .nav,body.authenticated .hero,body.authenticated main{animation:premium-login-in .78s cubic-bezier(.16,1,.3,1) both}
+body.authenticated .hero{animation-delay:.06s}
+body.authenticated main{animation-delay:.12s}
+.member-change{animation:premium-change .58s cubic-bezier(.16,1,.3,1) both}
+.member-panel-change{animation:premium-enter .62s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){.login-gate,.login-gate.login-exiting,.login-gate.login-exiting .login-card,body.authenticated .nav,body.authenticated .hero,body.authenticated main,.member-change,.member-panel-change{animation:none!important;transition:none!important;filter:none!important;transform:none!important;opacity:1!important;visibility:visible!important}}
+:root{--motion-fast:180ms;--motion-mid:360ms;--motion-slow:680ms;--motion-ease:cubic-bezier(.16,1,.3,1)}
+@keyframes premium-enter{0%{opacity:0;transform:translate3d(0,22px,0) scale(.975);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes premium-dialog-in{0%{opacity:0;transform:translate3d(0,28px,0) scale(.94);filter:blur(8px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes premium-backdrop-in{from{background:rgba(0,0,0,0);backdrop-filter:blur(0)}to{background:rgba(0,0,0,.76);backdrop-filter:blur(7px)}}
+@keyframes premium-change{0%{opacity:.35;transform:translateY(7px) scale(.985);filter:blur(3px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes premium-glint{0%{transform:translateX(-130%) skewX(-18deg);opacity:0}18%{opacity:.5}100%{transform:translateX(230%) skewX(-18deg);opacity:0}}
+@keyframes premium-status-pulse{0%,100%{box-shadow:0 0 0 0 rgba(229,9,20,0)}50%{box-shadow:0 0 0 5px rgba(229,9,20,.08)}}
+[data-premium-reveal]{opacity:0;transform:translate3d(0,25px,0) scale(.985);filter:blur(4px);transition:opacity .75s var(--motion-ease),transform .75s var(--motion-ease),filter .75s var(--motion-ease)}
+[data-premium-reveal].premium-in{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+.panel:hover:after,.status-open:hover:after,.submit:hover:after,.pay-button:hover:after,.netflix-paid-button:hover:after{content:"";position:absolute;inset:-20% auto -20% -55%;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:premium-glint .85s var(--motion-ease) both}
+.status-dialog[open]{animation:premium-dialog-in .52s var(--motion-ease) both}
+.status-dialog[open]::backdrop{animation:premium-backdrop-in .38s ease both}
+.status-dialog .status-panel,.status-dialog .netflix-account-status{animation:premium-enter .65s var(--motion-ease) both}
+.status-dialog .status-close{animation:premium-enter .7s var(--motion-ease) .08s both}
+.result.visible,.summary.visible{animation:premium-enter .62s var(--motion-ease) both}
+.status.show{animation:premium-enter .38s var(--motion-ease) both}
+.premium-value-change{animation:premium-change .48s var(--motion-ease) both}
+.panel,.metric,.info-tile,.status-open,.submit,.pay-button,.netflix-paid-button,.status-close{transition-timing-function:var(--motion-ease)}
+.status-open:focus-visible,.submit:focus-visible,.pay-button:focus-visible{animation:premium-status-pulse 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){[data-premium-reveal]{opacity:1;transform:none;filter:none;transition:none}.status-dialog[open],.status-dialog[open]::backdrop,.status-dialog .status-panel,.status-dialog .netflix-account-status,.status-dialog .status-close,.result.visible,.summary.visible,.status.show,.premium-value-change{animation:none!important}}
 
-@media(max-width:860px){.grid{grid-template-columns:1fr}.ribbon{opacity:.25;right:-20px}}
-@media(max-width:560px){.nav{gap:10px}.nav-note{display:none}.ch{padding:18px}.cb{padding:18px}.mv{font-size:20px}.chip{padding:0 12px}.modal{border-radius:16px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}.reveal{opacity:1;transform:none}}
+
+.status-dialog.is-closing{animation:premium-dialog-in .32s var(--motion-ease) reverse both;pointer-events:none}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-in .28s ease reverse both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close{animation:premium-enter .24s var(--motion-ease) reverse both}
+.native-select-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.custom-select{position:relative;width:100%;z-index:8}
+.custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:49px;padding:11px 14px;border:1px solid #454545;border-radius:6px;background:linear-gradient(145deg,#202020,#111);color:#f5f5f5;text-align:left;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.16);transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.custom-select-trigger:hover,.custom-select.is-open .custom-select-trigger{border-color:rgba(229,9,20,.72);box-shadow:0 0 0 3px rgba(229,9,20,.12),0 12px 28px rgba(0,0,0,.28)}
+.custom-select-trigger:disabled{opacity:.5;cursor:wait}
+.custom-select-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-select-chevron{width:17px;height:17px;flex:0 0 auto;color:#ff737a;transition:transform .3s var(--motion-ease)}
+.custom-select.is-open .custom-select-chevron{transform:rotate(180deg)}
+.custom-select-menu{position:fixed;z-index:9999;display:none;max-height:min(320px,55vh);overflow:auto;padding:7px;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:linear-gradient(145deg,#242424,#101010);box-shadow:0 24px 70px rgba(0,0,0,.72),0 0 0 1px rgba(229,9,20,.08);opacity:0;transform:translateY(-7px) scale(.985);transform-origin:top center;scrollbar-width:thin;scrollbar-color:#555 transparent}
+.custom-select-menu.is-visible{display:block;animation:custom-menu-in .24s var(--motion-ease) both}
+.custom-select-menu.is-hiding{display:block;animation:custom-menu-out .18s var(--motion-ease) both;pointer-events:none}
+@keyframes custom-menu-in{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes custom-menu-out{to{opacity:0;transform:translateY(-7px) scale(.985)}}
+.custom-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:43px;padding:9px 12px;border:0;border-radius:5px;background:transparent;color:#ddd;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.custom-select-option:hover,.custom-select-option[aria-selected="true"]{background:linear-gradient(100deg,rgba(229,9,20,.22),rgba(229,9,20,.06));color:#fff}
+.custom-select-option[aria-selected="true"]{box-shadow:inset 2px 0 #e50914}
+.custom-select-option:active{transform:scale(.99)}
+.custom-select-empty{padding:13px;color:#999;font-size:12px;text-align:center}
+.custom-select-menu::-webkit-scrollbar{width:6px}
+.custom-select-menu::-webkit-scrollbar-thumb{border-radius:8px;background:#555}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing,.status-dialog.is-closing::backdrop,.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status,.status-dialog.is-closing .status-close,.custom-select-menu.is-visible,.custom-select-menu.is-hiding{animation:none!important}.custom-select-trigger,.custom-select-chevron,.custom-select-option{transition:none}}
+
+
+.control-wrap:has(.native-select-source)>.select-arrow,.select-wrap:has(.native-select-source)>.select-arrow{display:none}
+#infoBox.member-panel-change{animation:premium-enter .62s cubic-bezier(.16,1,.3,1) both}
+
+
+.status-dialog.is-closing[open]{animation:premium-dialog-out .38s cubic-bezier(.7,0,.84,0) both!important;pointer-events:none}
+.status-dialog.is-closing[open]::backdrop{animation:premium-backdrop-out .34s ease both!important}
+.status-dialog.is-closing[open] .status-panel,.status-dialog.is-closing[open] .netflix-account-status,.status-dialog.is-closing[open] .status-close{animation:premium-dialog-out .3s ease both!important;pointer-events:none}
+.custom-select{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important}
+.control-wrap>.custom-select{position:relative;z-index:12}
+.custom-select-trigger{display:flex!important;visibility:visible!important;opacity:1!important;min-height:49px;width:100%;font-family:inherit;font-size:14px}
+.custom-select.is-disabled .custom-select-trigger{opacity:.62!important}
+.custom-select-menu{z-index:10050!important}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing[open],.status-dialog.is-closing[open]::backdrop,.status-dialog.is-closing[open] .status-panel,.status-dialog.is-closing[open] .netflix-account-status,.status-dialog.is-closing[open] .status-close{animation:none!important}}
+
+.login-gate{background:radial-gradient(ellipse at 50% 12%,rgba(142,9,22,.42),transparent 43%),radial-gradient(ellipse at 50% 100%,rgba(229,9,20,.12),transparent 48%),#070707;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
+.login-gate:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+.login-card{position:relative;z-index:1;width:min(440px,100%);padding:38px 34px 30px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:linear-gradient(145deg,rgba(35,35,35,.96),rgba(12,12,12,.98));box-shadow:0 34px 110px rgba(0,0,0,.72),0 0 65px rgba(229,9,20,.13),inset 0 1px rgba(255,255,255,.1);animation:premium-login-in .85s cubic-bezier(.16,1,.3,1) both}
+.login-logo img{width:82px;height:82px;filter:drop-shadow(0 12px 24px rgba(229,9,20,.32))}
+.login-card h2{font-size:25px;letter-spacing:-.4px}
+.login-card p{font-size:13px;line-height:1.7}
+.login-card input{height:52px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:rgba(0,0,0,.38);transition:border-color .25s,box-shadow .25s,transform .25s}
+.login-card input:focus{border-color:#ff3540;box-shadow:0 0 0 4px rgba(229,9,20,.14),0 12px 28px rgba(0,0,0,.2);transform:translateY(-1px)}
+.login-card button{height:51px;border-radius:7px;background:linear-gradient(110deg,#b80710,#e50914 48%,#ff2732);box-shadow:0 12px 28px rgba(229,9,20,.24),inset 0 1px rgba(255,255,255,.2);transition:transform .25s,box-shadow .25s,filter .25s}
+.login-card button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 17px 36px rgba(229,9,20,.34),inset 0 1px rgba(255,255,255,.22)}
+.login-card button:disabled{opacity:.7;cursor:wait}
+.login-gate.login-exiting{display:grid!important;opacity:0;visibility:hidden;pointer-events:none}
+.login-gate.login-exiting .login-card{animation:none}
+.control-wrap>.custom-select{margin-top:0}
+.custom-select{z-index:14}
+.custom-select-trigger{min-height:51px;padding:12px 15px;border:1px solid rgba(255,255,255,.15);border-radius:7px;background:linear-gradient(145deg,#242424,#111);box-shadow:inset 0 1px rgba(255,255,255,.075),0 9px 24px rgba(0,0,0,.2);font-size:14px;letter-spacing:.05px}
+.custom-select-trigger:hover,.custom-select.is-open .custom-select-trigger{border-color:rgba(255,53,64,.85);background:linear-gradient(145deg,#2b2021,#151111);box-shadow:0 0 0 3px rgba(229,9,20,.13),0 14px 30px rgba(0,0,0,.32)}
+.custom-select-trigger:focus-visible{outline:2px solid #ff6972;outline-offset:3px}
+.custom-select-menu{padding:8px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:linear-gradient(145deg,#292929,#101010);box-shadow:0 28px 80px rgba(0,0,0,.78),0 0 35px rgba(229,9,20,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.custom-select-option{min-height:46px;padding:10px 13px;border-radius:7px;font-size:14px}
+.custom-select-option:hover,.custom-select-option[aria-selected="true"]{background:linear-gradient(100deg,rgba(229,9,20,.28),rgba(229,9,20,.07));color:#fff}
+.custom-select-option[aria-selected="true"]:after{content:"✓";color:#ff6871;font-weight:700}
+@media(max-width:520px){.login-card{padding:30px 23px 24px;border-radius:13px}.login-logo img{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.login-card{animation:none!important}.login-gate,.login-gate.login-exiting{transition:none!important}}
+
+
+:root{--premium-surface:rgba(25,25,25,.94);--premium-border:rgba(255,255,255,.11);--premium-shadow:0 28px 80px rgba(0,0,0,.42)}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(145,10,25,.25),transparent 48%),radial-gradient(ellipse at 100% 75%,rgba(91,10,20,.12),transparent 42%),#070707}
+.nav{position:sticky;top:0;z-index:30;min-height:72px;background:rgba(5,5,5,.76);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);border-bottom:1px solid rgba(255,255,255,.08)}
+.hero{isolation:isolate;background-color:#090909}
+.hero:before{opacity:.75}
+.hero-content{max-width:760px}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-1.5px}
+main{padding-bottom:84px}
+.section-heading{font-size:clamp(19px,2.3vw,25px);margin-bottom:20px}
+.panel{border-radius:15px;overflow:visible;background:linear-gradient(145deg,rgba(34,34,34,.96),rgba(13,13,13,.98));box-shadow:var(--premium-shadow),inset 0 1px rgba(255,255,255,.07)}
+.panel-head{padding:24px 26px 20px}
+.panel-body{padding:25px 26px 28px}
+.control{height:53px;border-radius:8px;border-color:rgba(255,255,255,.14);background:linear-gradient(145deg,#1c1c1c,#101010)}
+.metric{border:1px solid rgba(255,255,255,.075);border-radius:9px;background:linear-gradient(145deg,#242424,#171717)}
+.submit,.netflix-paid-button{min-height:52px;border-radius:8px}
+.status-open{min-height:42px;border-radius:8px}
+.status-dialog{border-radius:17px;border-color:rgba(255,255,255,.16);background:linear-gradient(145deg,#262626,#101010);box-shadow:0 40px 130px rgba(0,0,0,.82),0 0 70px rgba(229,9,20,.13)}
+.status-dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-out .42s ease both}
+@keyframes premium-backdrop-out{from{background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}to{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
+.custom-select-trigger{min-height:53px;border-radius:8px;background:linear-gradient(145deg,#252525,#111);border-color:rgba(255,255,255,.14)}
+.custom-select-menu{border-radius:12px;background:linear-gradient(145deg,#292929,#101010);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.custom-select-option{min-height:47px;border-radius:8px}
+.custom-select.is-placeholder .custom-select-label{color:rgba(255,255,255,.48)}
+.footer{padding-top:28px}
+@media(max-width:800px){.nav{position:relative}.panel-head{padding:20px}.panel-body{padding:20px}.hero{background-position:center}.panel{border-radius:12px}}
+@media(max-width:520px){.hero h1{font-size:38px}.panel-head{padding:18px}.panel-body{padding:17px}.status-dialog{width:calc(100% - 20px);border-radius:14px}}
+@media(prefers-reduced-motion:reduce){.status-dialog.is-closing::backdrop{animation:none!important}}
+
+</style>
+<style>
+.status-dialog[open],
+.status-dialog[open]::backdrop,
+.status-dialog .status-panel,
+.status-dialog .netflix-account-status,
+.status-dialog .status-close,
+.status-dialog.is-closing,
+.status-dialog.is-closing::backdrop,
+.status-dialog.is-closing .status-panel,
+.status-dialog.is-closing .netflix-account-status,
+.status-dialog.is-closing .status-close {
+  animation: none !important;
+}
+
+
+.status-dialog #netflixPaidDate,
+.status-dialog #accountPaidDate {
+  color: #ffd54a !important;
+}
+.status-dialog #netflixExpiryDate,
+.status-dialog #accountExpiryDate {
+  color: #ff5b65 !important;
+}
+
+
+:root{--premium-red:#e50914;--premium-ease:cubic-bezier(.16,1,.3,1)}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{background:radial-gradient(ellipse at 78% 0%,rgba(229,9,20,.13),transparent 38%),radial-gradient(ellipse at 0% 72%,rgba(120,8,18,.10),transparent 38%),#0a0a0a;color:#f5f5f1}
+.nav{min-height:72px;padding:0 max(5vw,22px);gap:18px;background:rgba(10,10,10,.94);border-bottom:1px solid rgba(255,255,255,.09);box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%)}
+.logo img{border-radius:9px;transition:transform .45s var(--premium-ease),filter .45s var(--premium-ease)}
+.logo:hover img{transform:rotate(-5deg) scale(1.07);filter:drop-shadow(0 5px 16px rgba(229,9,20,.32))}
+.nav-title{font-weight:700;letter-spacing:1.5px}.nav-right{gap:13px}.avatar{width:34px;height:34px;border-radius:10px;box-shadow:0 5px 18px rgba(229,9,20,.2)}
+.status-open{min-height:42px;padding:0 16px;border:1px solid rgba(229,9,20,.34);border-radius:11px;background:linear-gradient(135deg,rgba(229,9,20,.19),rgba(229,9,20,.07));color:#fff;font-weight:500;transition:transform .25s var(--premium-ease),background .25s,border-color .25s,box-shadow .25s}
+.status-open:hover{transform:translateY(-2px);background:rgba(229,9,20,.24);border-color:rgba(229,9,20,.7);box-shadow:0 8px 24px rgba(229,9,20,.14)}.status-open:active{transform:scale(.97)}
+.hero{min-height:clamp(330px,38vw,430px);padding:clamp(48px,7vw,82px) max(5vw,22px) 76px;isolation:isolate;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,.94) 34%,rgba(8,8,8,.28) 100%),linear-gradient(0deg,#080808 0%,transparent 68%),radial-gradient(ellipse at 78% 34%,#760912 0%,#35070b 28%,#151010 58%,#080808 80%)}
+.hero:before{right:7%;top:-112px;font-size:clamp(350px,42vw,520px);opacity:.82;color:rgba(229,9,20,.15);transition:transform 1.2s var(--premium-ease),opacity .8s}
+.hero:hover:before{transform:translate3d(-8px,5px,0) scale(.98);opacity:1}
+.hero-content{max-width:720px}.kicker{font-size:11px;letter-spacing:2.4px}
+.hero h1{margin:18px 0 14px;max-width:700px;font-size:clamp(39px,6vw,70px);line-height:1.04;letter-spacing:-1.5px;text-wrap:balance}
+.hero p{max-width:560px;color:#c9c9c9;font-size:15px;line-height:1.8}.hero-meta{margin-top:25px;gap:10px}
+main{width:min(1240px,calc(100% - 2 * max(5vw,22px)));margin:-44px auto 0;padding-bottom:76px}
+.section-heading{margin-bottom:22px;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.3px}.section-heading:before{width:4px;height:24px;border-radius:8px;box-shadow:0 0 16px rgba(229,9,20,.42)}
+.dashboard-grid{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:20px}
+.panel{min-width:0;border:1px solid rgba(255,255,255,.085);border-radius:18px;background:linear-gradient(155deg,rgba(31,31,31,.98),rgba(15,15,15,.98));box-shadow:0 22px 60px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.045);overflow:hidden;transition:transform .4s var(--premium-ease),border-color .35s,box-shadow .4s}
+@media(hover:hover){.panel:hover{transform:translateY(-3px);border-color:rgba(229,9,20,.22);box-shadow:0 28px 70px rgba(0,0,0,.43),inset 0 1px rgba(255,255,255,.065)}}
+.panel-head{min-height:82px;padding:21px 24px 18px;background:linear-gradient(100deg,rgba(255,255,255,.025),transparent);border-bottom:1px solid rgba(255,255,255,.075)}
+.panel-title{font-size:16px;letter-spacing:.1px}.panel-sub{font-size:11px;color:#999}
+.panel-head .kicker{padding:7px 10px;border:1px solid rgba(229,9,20,.18);border-radius:8px;background:rgba(229,9,20,.07);font-size:9px;letter-spacing:1.5px}
+.panel-body{padding:24px}.field{margin-bottom:22px}.label-row{margin-bottom:9px}.label-row label{font-size:13px;font-weight:500;color:#ededed}.field-hint,.amount-note{color:#929292;font-size:11px}
+.control{height:53px;padding:12px 15px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:linear-gradient(145deg,#1b1b1b,#101010);color:#fff;transition:border-color .25s,box-shadow .25s,background .25s,transform .25s}
+.control:hover{border-color:rgba(255,255,255,.22)}.control:focus{border-color:rgba(229,9,20,.85);box-shadow:0 0 0 3px rgba(229,9,20,.14);background:#151515}.control::placeholder{color:#777}
+.custom-select-trigger{min-height:53px;border-radius:11px;border-color:rgba(255,255,255,.12);background:linear-gradient(145deg,#1b1b1b,#101010);transition:border-color .25s,box-shadow .25s,transform .25s}
+.custom-select-trigger:hover{border-color:rgba(229,9,20,.38)}.custom-select.open .custom-select-trigger{border-color:rgba(229,9,20,.72);box-shadow:0 0 0 3px rgba(229,9,20,.12)}
+.custom-select-menu{border:1px solid rgba(255,255,255,.12);border-radius:13px;box-shadow:0 20px 55px rgba(0,0,0,.65)}.custom-select-option{transition:background .18s,transform .18s}.custom-select-option:hover{transform:translateX(2px)}
+.password-toggle{border-radius:9px;transition:color .2s,background .2s,transform .2s}.password-toggle:hover{color:#fff;background:rgba(255,255,255,.07)}
+.text-button{min-height:34px;padding:6px 10px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(255,255,255,.035);transition:background .2s,border-color .2s,transform .2s}
+.text-button:hover{background:rgba(229,9,20,.1);border-color:rgba(229,9,20,.3);transform:translateY(-1px)}
+.submit,.netflix-paid-button{min-height:53px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:linear-gradient(110deg,#e50914,#b20710);box-shadow:0 9px 25px rgba(229,9,20,.2),inset 0 1px rgba(255,255,255,.15);transition:transform .25s var(--premium-ease),filter .25s,box-shadow .25s}
+.submit:hover:not(:disabled),.netflix-paid-button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 13px 32px rgba(229,9,20,.28),inset 0 1px rgba(255,255,255,.2)}
+.submit:active:not(:disabled),.netflix-paid-button:active:not(:disabled){transform:scale(.985)}.submit:disabled,.netflix-paid-button:disabled{filter:saturate(.55);opacity:.55}
+.summary{margin-bottom:20px}.summary-title{display:flex;align-items:center;gap:9px;font-weight:500}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.metric{min-width:0;padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:13px;background:linear-gradient(145deg,#242424,#171717);transition:transform .3s var(--premium-ease),border-color .3s,background .3s}
+.metric:hover{transform:translateY(-2px);border-color:rgba(229,9,20,.2);background:linear-gradient(145deg,#292929,#191919)}
+.metric-label{font-size:11px;color:#aaa}.metric-value{font-size:clamp(22px,2.4vw,29px);font-weight:600;letter-spacing:-.4px}.metric-value.balance{color:#ff7a82}
+.summary-total{margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09)}.summary-total strong{font-size:14px}.summary-total span{font-size:10px;color:#999}.summary-total-value{font-size:clamp(28px,3vw,36px);color:#fff;letter-spacing:-.8px}
+.summary-placeholder{min-height:210px;border:1px dashed rgba(255,255,255,.13);border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(229,9,20,.07),transparent 68%),rgba(0,0,0,.12)}
+.placeholder-icon{width:48px;height:48px;margin-bottom:13px;display:grid;place-items:center;border:1px solid rgba(229,9,20,.22);border-radius:14px;background:rgba(229,9,20,.08);color:#ff6670;font-size:22px}
+.info-row{padding:15px 0;border-top:1px solid rgba(255,255,255,.065);transition:transform .25s var(--premium-ease),padding .25s}.info-row:hover{transform:translateX(3px)}
+.info-icon{width:37px;height:37px;flex:0 0 37px;border:1px solid rgba(229,9,20,.16);border-radius:11px;background:rgba(229,9,20,.07);color:#ff6972}
+.info-copy strong{font-size:12px;font-weight:500}.info-copy span{font-size:11px;color:#999;line-height:1.65}
+.footer{margin-top:30px;padding-top:23px;border-top:1px solid rgba(255,255,255,.075);font-size:10px;letter-spacing:.5px}
+.login-gate{background:rgba(0,0,0,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.login-card{width:min(430px,100%);padding:38px 32px 30px;border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(155deg,#242424,#101010);box-shadow:0 35px 100px rgba(0,0,0,.7),0 0 70px rgba(229,9,20,.1)}
+.login-logo img{filter:drop-shadow(0 10px 24px rgba(229,9,20,.24))}.login-card h2{font-size:25px;letter-spacing:-.4px}.login-card p{color:#a5a5a5;line-height:1.7}
+.login-card input{width:100%;height:51px;padding:0 15px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:#101010;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.login-card input:focus{border-color:#e50914;box-shadow:0 0 0 3px rgba(229,9,20,.13)}
+.login-card button[type="submit"]{width:100%;min-height:51px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(110deg,#e50914,#b20710);box-shadow:0 8px 24px rgba(229,9,20,.22);font-weight:600;transition:transform .25s var(--premium-ease),filter .25s}
+.login-card button[type="submit"]:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}.login-card button[type="submit"]:active:not(:disabled){transform:scale(.985)}
+.status-dialog{width:min(520px,calc(100% - 28px));border:1px solid rgba(255,255,255,.14);border-radius:19px;background:linear-gradient(150deg,#242424,#101010);box-shadow:0 35px 110px rgba(0,0,0,.78),0 0 60px rgba(229,9,20,.11)}
+.status-dialog::backdrop{background:rgba(0,0,0,.76);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.status-dialog[open]{animation:adminDialogEnter .34s var(--premium-ease) both}.status-dialog .status-panel{padding:28px 22px}
+.status-close{min-height:44px;margin:0 20px 20px;border:1px solid rgba(255,255,255,.11);border-radius:10px;background:#252525;transition:background .2s,transform .2s}
+.status-close:hover{background:#333;transform:translateY(-1px)}
+@keyframes adminDialogEnter{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes adminConfirmEnter{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes adminConfirmExit{to{opacity:0;transform:translateY(10px) scale(.98)}}
+.admin-confirm-dialog{width:min(440px,calc(100% - 28px));max-width:none;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:linear-gradient(150deg,#252525,#101010);color:#f5f5f1;box-shadow:0 35px 110px rgba(0,0,0,.82),0 0 55px rgba(229,9,20,.1)}
+.admin-confirm-dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:none}.admin-confirm-dialog[open]{animation:adminConfirmEnter .32s var(--premium-ease) both}.admin-confirm-dialog.is-closing{animation:adminConfirmExit .2s ease both}
+.admin-confirm-inner{padding:25px}.admin-confirm-kicker{color:#ff6972;font-size:10px;font-weight:600;letter-spacing:2px}.admin-confirm-inner h2{margin:10px 0 7px;font-size:21px;font-weight:600}.admin-confirm-inner p{margin:0;color:#b7b7b7;font-size:13px;line-height:1.75;white-space:pre-line}
+.admin-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.admin-confirm-actions button{min-width:104px;min-height:43px;padding:0 15px;border:1px solid rgba(255,255,255,.11);border-radius:10px;background:#282828;color:#eee;transition:transform .2s,background .2s,border-color .2s}
+.admin-confirm-actions button:hover{transform:translateY(-1px);background:#333}.admin-confirm-actions .accept{border-color:rgba(229,9,20,.35);background:linear-gradient(110deg,#e50914,#b20710);font-weight:600}.admin-confirm-actions .accept:hover{background:linear-gradient(110deg,#f0141f,#c20a13)}
+@media(max-width:800px){.nav{position:sticky;top:0;padding-left:20px;padding-right:20px}.dashboard-grid{grid-template-columns:minmax(0,1fr);gap:16px}.hero{min-height:340px;padding-top:54px}.hero:before{right:-6%;font-size:390px}main{margin-top:-34px}.panel-head{padding:20px 22px}.panel-body{padding:21px 22px}}
+@media(max-width:560px){.nav{min-height:64px;padding-left:15px;padding-right:15px;gap:10px}.nav-title{font-size:13px}.nav-right{gap:8px}.nav-right>span{display:none}.status-open{min-height:38px;padding:0 11px;font-size:11px}.hero{min-height:315px;padding:42px 20px 65px}.hero h1{font-size:clamp(36px,10vw,44px)}.hero p{font-size:13px}.hero:before{right:-20%;top:-55px;font-size:330px}main{width:calc(100% - 28px);margin-top:-28px}.section-heading{font-size:19px;margin-bottom:16px}.panel{border-radius:15px}.panel-head{min-height:72px;padding:17px}.panel-body{padding:17px}.metric-grid{gap:9px}.metric{padding:14px}.metric-value{font-size:21px}.login-card{padding:32px 23px 25px;border-radius:17px}.admin-confirm-inner{padding:21px}}
+@media(prefers-reduced-motion:reduce){.logo img,.panel,.metric,.info-row,.status-open,.submit,.netflix-paid-button,.text-button,.control,.custom-select-trigger{transition:none!important}.hero:before{transition:none!important}.status-dialog[open],.admin-confirm-dialog[open],.admin-confirm-dialog.is-closing{animation:none!important}}
+
 </style>
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
-
-<div class="gate">
-<form class="login" id="loginForm" autocomplete="off">
-<img class="login-logo" src="icon.png" alt="Netflix Admin logo">
-<h2>เข้าสู่ระบบผู้ดูแล</h2>
-<p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p>
-<div class="pw"><input class="in" id="loginPassword" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button class="eye" id="eye" type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div>
-<button class="btn block" id="loginButton" type="submit">เข้าสู่ระบบ</button>
-<div class="err" id="loginError" role="alert"></div>
-</form>
-</div>
-
-<dialog class="modal" id="statusDialog" aria-labelledby="nfLabel"><div class="m-body">
-<div class="m-label" id="nfLabel">ประกาศสถานะการชำระ Netflix ทั้งบัญชี</div>
-<div class="nf-val pulse" id="netflixPaidValue" role="status" aria-live="polite">กำลังตรวจสอบ...</div>
-<div class="nf-date paid" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
-<div class="nf-date exp" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
-<button class="btn block" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
-<button class="btn ghost block" type="button" data-close>ปิด</button>
-</div></dialog>
-
-<dialog class="modal sm" id="confirmDialog" aria-labelledby="cTitle"><div class="m-body">
-<h3 id="cTitle"></h3><p id="cText"></p>
-<div class="row2"><button class="btn ghost" id="cNo" type="button">ยกเลิก</button><button class="btn" id="cOk" type="button">ยืนยัน</button></div>
-</div></dialog>
-
-<div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
-
-<div class="app">
+<div class="login-gate"><form class="login-card" id="loginForm" autocomplete="off"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p><input id="loginPassword" type="password" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
+<dialog class="status-dialog" id="statusDialog"><section class="status-panel" aria-live="polite" role="status">
+  <div class="status-label">ประกาศสถานะการชำระ Netflix ทั้งบัญชี</div>
+  <div class="netflix-status-value" id="netflixPaidValue">กำลังตรวจสอบ...</div>
+  <div class="netflix-status-date" id="netflixPaidDate">วันที่ชำระล่าสุด: —</div>
+  <div class="netflix-status-date" id="netflixExpiryDate">วันหมดอายุ Netflix: —</div>
+  <button class="netflix-paid-button" id="markNetflixPaid" type="button">ทำเครื่องหมายว่าจ่ายแล้ว</button>
+</section><button class="status-close" type="button" data-close-status>ปิด</button></dialog>
 <header class="nav">
-<img class="logo" src="icon.png" alt="Netflix Admin logo">
-<span class="nav-title">ADMIN</span>
-<div class="nav-r"><button class="chip" id="openStatus" type="button" data-paid=""><i class="dot"></i>สถานะ Netflix</button><span class="nav-note">ระบบจัดการสมาชิก</span><div class="avatar">A</div></div>
+  <div class="logo"><img src="icon.png" alt="Netflix Admin logo"></div>
+  <div class="nav-title">ADMIN</div>
+  <div class="nav-right"><button class="status-open" type="button" data-open-status>สถานะ Netflix</button><span>ระบบจัดการสมาชิก</span><div class="avatar">A</div></div>
 </header>
 <section class="hero">
-<div class="ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="k">NETFLIX MEMBERSHIP CONTROL</div>
-<h1>จัดการสมาชิก<br>ได้ในที่เดียว</h1>
-<p>ศูนย์ควบคุมสำหรับตรวจสอบยอดสมาชิก บันทึกการชำระเงิน และติดตามสถานะบัญชี Netflix</p>
-<div class="meta"><i class="dot on"></i><span>ระบบจัดการสมาชิก</span><span>•</span><span>ADMIN DASHBOARD</span></div>
+  <div class="hero-content">
+    <div class="kicker">NETFLIX MEMBERSHIP CONTROL</div>
+    <h1>จัดการสมาชิก<br>ได้ในที่เดียว</h1>
+    <p>ศูนย์ควบคุมสำหรับตรวจสอบยอดสมาชิก บันทึกการชำระเงิน และติดตามสถานะบัญชี Netflix</p>
+    <div class="hero-meta"><span class="live-dot"></span><span>ระบบจัดการสมาชิก</span><span>•</span><span>ADMIN DASHBOARD</span></div>
+  </div>
 </section>
 <main>
-<h2 class="sec reveal">ภาพรวมและจัดการยอด</h2>
-<div class="grid">
-<section class="card reveal" style="--i:1">
-<div class="ch"><div><div class="ct">จัดการการชำระเงิน</div><div class="cs">ตรวจสอบและยืนยันรายการสมาชิก</div></div><div class="k">ADMIN</div></div>
-<div class="cb">
-<div class="field">
-<div class="lr"><label for="nameSelect">เลือกรายชื่อสมาชิก</label><button class="link" id="refreshButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>โหลดรายชื่อใหม่</button></div>
-<div><select id="nameSelect" data-placeholder="เลือกรายชื่อสมาชิก" disabled><option value="" disabled hidden data-placeholder="true">กำลังโหลดรายชื่อ...</option></select></div>
-</div>
-<div class="field">
-<div class="lr"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="hint">สกุลเงินบาท (THB)</span></div>
-<input class="in amt" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0">
-<div class="note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
-</div>
-<button id="btnSubmit" class="btn block" type="button" disabled></button>
-</div>
-</section>
-<section class="card reveal" style="--i:2">
-<div class="ch"><div><div class="ct">สรุปยอดค่าบริการ</div><div class="cs">ยอดเงินของสมาชิกที่เลือก</div></div><div class="k">PAYMENT SUMMARY</div></div>
-<div class="cb">
-<div class="sum" id="infoBox" data-state="empty" aria-live="polite">
-<div class="empty" id="summaryPlaceholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg><b>ยังไม่ได้เลือกสมาชิก</b><span>เลือกรายชื่อสมาชิกทางด้านซ้าย<br>เพื่อแสดงรายละเอียดค่าบริการ</span></div>
-<div class="skel"><div class="mg"><div class="sk" style="height:84px"></div><div class="sk" style="height:84px"></div></div><div class="sk" style="height:56px;margin-top:22px"></div></div>
-<div class="data">
-<div class="mg"><div class="metric"><div class="ml">ค่าบริการเดือนนี้</div><div class="mv" id="txtAmt">0</div></div><div class="metric"><div class="ml">ยอดค้างชำระ</div><div class="mv bal" id="txtBal">0</div></div></div>
-<div class="total"><div><strong>ยอดรวมทั้งหมด</strong><span>ค่าบริการเดือนนี้ + ยอดค้างชำระ</span></div><div class="tv" id="summaryTotal">0</div></div>
-</div>
-</div>
-<div class="info"><div class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><strong>ตรวจสอบยอดก่อนยืนยัน</strong><span>ตรวจชื่อสมาชิกและจำนวนเงินที่ต้องการหักให้ถูกต้องทุกครั้ง</span></div></div>
-<div class="info"><div class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div><div><strong>ข้อมูลอัปเดตจาก Spreadsheet</strong><span>กดโหลดรายชื่อใหม่เพื่อดึงข้อมูลล่าสุดจากระบบ</span></div></div>
-<div class="info"><div class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div><strong>พื้นที่สำหรับผู้ดูแลเท่านั้น</strong><span>อย่าเปิดเผยรหัสผู้ดูแลหรือส่งต่อข้อมูลการชำระเงิน</span></div></div>
-</div>
-</section>
-</div>
-<footer class="footer reveal">NETFLIX MEMBERSHIP ADMIN · ข้อมูลสำหรับผู้ดูแลระบบเท่านั้น</footer>
+  <h2 class="section-heading">ภาพรวมและจัดการยอด</h2>
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="panel-head"><div><div class="panel-title">จัดการการชำระเงิน</div><div class="panel-sub">ตรวจสอบและยืนยันรายการสมาชิก</div></div><div class="kicker">ADMIN</div></div>
+      <div class="panel-body">
+        <div class="field" id="adminPasswordField">
+          <div class="label-row"><label for="pass">รหัสผู้ดูแล</label><span class="field-hint">จำเป็นต้องใช้</span></div>
+          <div class="control-wrap">
+            <input class="control password-input" type="password" id="pass" placeholder="กรอกรหัสผู้ดูแล" autocomplete="current-password">
+            <button class="password-toggle" id="togglePassword" type="button" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="nameSelect">เลือกรายชื่อสมาชิก</label><button class="text-button" id="refreshButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>โหลดรายชื่อใหม่</button></div>
+          <div class="control-wrap"><select class="control" id="nameSelect" data-placeholder="เลือกรายชื่อสมาชิก" disabled><option value="" disabled hidden data-placeholder="true">กำลังโหลดรายชื่อ...</option></select><svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
+        </div>
+        <div class="field">
+          <div class="label-row"><label for="payInput">จำนวนเงินที่ต้องการหัก</label><span class="field-hint">สกุลเงินบาท (THB)</span></div>
+          <input class="control amount-input" type="number" id="payInput" min="0.01" step="0.01" inputmode="decimal" placeholder="0">
+          <div class="amount-note">ระบบจะเติมยอดรวมให้อัตโนมัติเมื่อเลือกรายชื่อ</div>
+        </div>
+        <button id="btnSubmit" class="submit" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>ยืนยันการหักเงิน</button>
+        <div class="status" id="statusMessage" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><div><div class="panel-title">สรุปยอดค่าบริการ</div><div class="panel-sub">ยอดเงินของสมาชิกที่เลือก</div></div><div class="kicker">PAYMENT SUMMARY</div></div>
+      <div class="panel-body">
+        <section class="summary" id="infoBox" aria-live="polite">
+          <div class="summary-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h4"/></svg>สรุปยอดของสมาชิก</div>
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-label">ค่าบริการเดือนนี้</div><div class="metric-value" id="txtAmt">0<span class="currency">บาท</span></div></div>
+            <div class="metric"><div class="metric-label">ยอดค้างชำระ</div><div class="metric-value balance" id="txtBal">0<span class="currency">บาท</span></div></div>
+          </div>
+          <div class="summary-total"><div><strong>ยอดรวมทั้งหมด</strong><span>ค่าบริการเดือนนี้ + ยอดค้างชำระ</span></div><div class="summary-total-value" id="summaryTotal">0<small>บาท</small></div></div>
+        </section>
+        <div class="summary-placeholder" id="summaryPlaceholder">
+          <div class="placeholder-icon">▣</div>
+          <strong>ยังไม่ได้เลือกสมาชิก</strong>
+          <span>เลือกรายชื่อสมาชิกทางด้านซ้าย<br>เพื่อแสดงรายละเอียดค่าบริการ</span>
+        </div>
+        <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="info-copy"><strong>ตรวจสอบยอดก่อนยืนยัน</strong><span>ตรวจชื่อสมาชิกและจำนวนเงินที่ต้องการหักให้ถูกต้องทุกครั้ง</span></div></div>
+        <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div><div class="info-copy"><strong>ข้อมูลอัปเดตจาก Spreadsheet</strong><span>กดโหลดรายชื่อใหม่เพื่อดึงข้อมูลล่าสุดจากระบบ</span></div></div>
+        <div class="info-row"><div class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="info-copy"><strong>พื้นที่สำหรับผู้ดูแลเท่านั้น</strong><span>อย่าเปิดเผยรหัสผู้ดูแลหรือส่งต่อข้อมูลการชำระเงิน</span></div></div>
+      </div>
+    </section>
+  </div>
+  <footer class="footer">NETFLIX MEMBERSHIP ADMIN · ข้อมูลสำหรับผู้ดูแลระบบเท่านั้น</footer>
 </main>
-</div>
-
 <script>
-const API='https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0yduFMtsbY7J_s6ytIFG8q6B0tPxmfC2LF_iV3eIlqXYCyUAIvSlVYg/exec';
-const STATUS_API=API;
-const $=id=>document.getElementById(id);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SUBMIT_HTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>ยืนยันการหักเงิน';
-let users=[],isSubmitting=false,netflixIsPaid=false,adminToken='',selectedMemberName='',lastMember='';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0yduFMtsbY7J_s6ytIFG8q6B0tPxmfC2LF_iV3eIlqXYCyUAIvSlVYg/exec';
+const STATUS_API_URL = 'https://script.google.com/macros/s/AKfycbzIQxxmQAOZrnW0yduFMtsbY7J_s6ytIFG8q6B0tPxmfC2LF_iV3eIlqXYCyUAIvSlVYg/exec';
 
-for(const store of [localStorage,sessionStorage]){try{Object.keys(store).filter(k=>/token|pass|session|auth|admin/i.test(k)).forEach(k=>store.removeItem(k))}catch(e){}}
-addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+let users = [];
+let isSubmitting = false;
+let netflixIsPaid = false;
+let adminToken = "";
+let selectedMemberName = "";
 
-const el={name:$('nameSelect'),amount:$('payInput'),sum:$('infoBox'),amt:$('txtAmt'),bal:$('txtBal'),total:$('summaryTotal'),submit:$('btnSubmit'),refresh:$('refreshButton')};
-el.submit.innerHTML=SUBMIT_HTML;
+const elements = {
+  pass: document.getElementById('pass'),
+  name: document.getElementById('nameSelect'),
+  amount: document.getElementById('payInput'),
+  info: document.getElementById('infoBox'),
+  amountTotal: document.getElementById('txtAmt'),
+  balance: document.getElementById('txtBal'),
+  summaryTotal: document.getElementById('summaryTotal'),
+  summaryPlaceholder: document.getElementById('summaryPlaceholder'),
+  submit: document.getElementById('btnSubmit'),
+  refresh: document.getElementById('refreshButton'),
+  status: document.getElementById('statusMessage')
+};
 
-function modal(d){
-  let st='closed',t=0;
-  const reset=()=>{clearTimeout(t);d.classList.remove('closing');st='closed'};
-  const api={
-    get state(){return st},
-    open(){if(st!=='closed')return;st='open';d.classList.remove('closing');if(!d.open)d.showModal()},
-    close(){if(st!=='open')return;st='closing';d.classList.add('closing');t=setTimeout(()=>{if(d.open)d.close();reset()},reduce?0:260)}
-  };
-  d.addEventListener('close',reset);
-  d.addEventListener('cancel',e=>{e.preventDefault();api.close()});
-  d.addEventListener('click',e=>{if(e.target===d)api.close()});
-  return api;
+
+const netflixPaidValue = document.getElementById('netflixPaidValue');
+const netflixPaidDate = document.getElementById('netflixPaidDate');
+const markNetflixPaidButton = document.getElementById('markNetflixPaid');
+
+function getBangkokMonthlyExpiry(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date).reduce((result, part) => {
+    if (part.type !== 'literal') result[part.type] = Number(part.value);
+    return result;
+  }, {});
+  const lastDay = new Date(Date.UTC(parts.year, parts.month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(parts.year, parts.month, Math.min(parts.day, lastDay), parts.hour - 7, parts.minute, parts.second));
 }
-const statusModal=modal($('statusDialog')),confirmModal=modal($('confirmDialog'));
-$('openStatus').addEventListener('click',()=>statusModal.open());
-$('statusDialog').querySelector('[data-close]').addEventListener('click',()=>statusModal.close());
-function ask(title,text,okLabel){
-  if(confirmModal.state!=='closed')return Promise.resolve(false);
-  return new Promise(res=>{
-    let v=false;
-    $('cTitle').textContent=title;$('cText').textContent=text;$('cOk').textContent=okLabel;
-    $('cOk').onclick=()=>{v=true;confirmModal.close()};
-    $('cNo').onclick=()=>confirmModal.close();
-    $('confirmDialog').addEventListener('close',()=>res(v),{once:true});
-    confirmModal.open();
-  });
+
+function formatBangkokDateTime(date) {
+  return new Intl.DateTimeFormat('th-TH', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Bangkok'
+  }).format(date) + ' น.';
 }
 
-const toastEl=$('toast');let toastTimer=0,toastHide=0;
-function hideToast(){
-  clearTimeout(toastTimer);toastEl.classList.remove('show');
-  clearTimeout(toastHide);
-  toastHide=setTimeout(()=>{if(toastEl.hidePopover&&toastEl.matches(':popover-open'))toastEl.hidePopover()},reduce?0:420);
-}
-function setStatus(message,type='',loading=false){
-  clearTimeout(toastTimer);clearTimeout(toastHide);
-  if(!message){hideToast();return}
-  const wasShown=toastEl.classList.contains('show');
-  toastEl.className='toast '+type+(wasShown?' show':'');
-  toastEl.replaceChildren();
-  let icon;
-  if(loading){icon=document.createElement('span');icon.className='spin'}
-  else{
-    icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'}))icon.setAttribute(k,v);
-    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
-    p.setAttribute('d',type==='error'?'M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z':'m5 12 4 4L19 6');
-    icon.appendChild(p);
+function renderNetflixStatus(data) {
+  if (!data || data.success !== true) throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
+  const paid = Number(data.paid) === 1;
+  netflixIsPaid = paid;
+  markNetflixPaidButton.textContent = paid ? 'ทำเครื่องหมายว่ายังไม่จ่าย' : 'ทำเครื่องหมายว่าจ่ายแล้ว';
+  markNetflixPaidButton.style.background = paid ? 'var(--red)' : '#16803c';
+  netflixPaidValue.textContent = paid ? 'สถานะ จ่ายแล้ว' : 'สถานะ ยังไม่จ่าย';
+  netflixPaidValue.className = 'netflix-status-value ' + (paid ? 'paid' : 'unpaid');
+  const netflixExpiryDate = document.getElementById('netflixExpiryDate');
+  if (paid) {
+    const paidAt = Number(data.paidAt);
+    const paidDate = Number.isFinite(paidAt) && paidAt > 0 ? new Date(paidAt) : data.paidDate ? new Date(data.paidDate + 'T00:00:00+07:00') : null;
+    netflixPaidDate.textContent = paidDate && !Number.isNaN(paidDate.getTime())
+      ? 'ชำระเมื่อ ' + formatBangkokDateTime(paidDate)
+      : 'ไม่มีข้อมูลวันเวลาที่ชำระ';
+    netflixPaidDate.style.display = '';
+    netflixExpiryDate.textContent = paidDate && !Number.isNaN(paidDate.getTime())
+      ? 'วันหมดอายุ Netflix: ' + formatBangkokDateTime(getBangkokMonthlyExpiry(paidDate))
+      : 'วันหมดอายุ Netflix: ไม่สามารถคำนวณได้';
+    netflixExpiryDate.style.display = '';
+  } else {
+    netflixPaidDate.textContent = '';
+    netflixPaidDate.style.display = 'none';
+    netflixExpiryDate.textContent = '';
+    netflixExpiryDate.style.display = 'none';
   }
-  const text=document.createElement('span');text.textContent=message;
-  toastEl.append(icon,text);
-  if(toastEl.showPopover&&!toastEl.matches(':popover-open'))toastEl.showPopover();
-  void toastEl.offsetWidth;toastEl.classList.add('show');
-  if(type==='success')toastTimer=setTimeout(hideToast,3800);
-  else if(type==='error')toastTimer=setTimeout(hideToast,7000);
 }
 
-function enhance(sel){
-  const host=sel.parentElement,wrap=document.createElement('div'),trg=document.createElement('button'),menu=document.createElement('div');
-  wrap.className='cs';trg.type='button';trg.className='cs-trg';
-  trg.setAttribute('aria-haspopup','listbox');trg.setAttribute('aria-expanded','false');
-  trg.innerHTML='<span class="cs-lbl"></span><svg class="cs-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
-  const lbl=trg.firstChild;
-  menu.className='cs-menu';menu.setAttribute('role','listbox');menu.hidden=true;
-  sel.classList.add('nsel');wrap.appendChild(trg);host.insertBefore(wrap,sel);document.body.appendChild(menu);
-  let ct=0;
-  const items=()=>[...menu.querySelectorAll('.cs-opt')];
-  function sync(){
-    const cur=sel.options[sel.selectedIndex];
-    const has=cur&&cur.value!==''&&!cur.disabled&&!cur.hidden;
-    lbl.textContent=has?cur.textContent:(sel.dataset.placeholder||'');
-    wrap.classList.toggle('ph',!has);
-    trg.disabled=sel.disabled;
-    menu.replaceChildren();
-    const avail=[...sel.options].filter(o=>o.value!==''&&!o.disabled&&!o.hidden&&o.dataset.placeholder!=='true');
-    if(!avail.length){const e=document.createElement('div');e.className='cs-empty';e.textContent='ไม่มีตัวเลือก';menu.appendChild(e)}
-    avail.forEach(o=>{
-      const b=document.createElement('button');b.type='button';b.className='cs-opt';b.setAttribute('role','option');
-      b.setAttribute('aria-selected',String(o.index===sel.selectedIndex));b.textContent=o.textContent;
-      b.addEventListener('click',()=>{sel.selectedIndex=o.index;sel.dispatchEvent(new Event('change',{bubbles:true}));sync();close();trg.focus()});
-      menu.appendChild(b);
+async function loadNetflixStatus() {
+  try {
+    const response = await fetch(STATUS_API_URL + '?action=status', { cache: 'no-store' });
+    if (!response.ok) throw new Error('โหลดสถานะ Netflix ไม่สำเร็จ');
+    renderNetflixStatus(await response.json());
+  } catch (error) {
+    netflixPaidValue.textContent = 'ไม่สามารถโหลดสถานะได้';
+    netflixPaidValue.className = 'netflix-status-value unpaid';
+    netflixPaidDate.textContent = error.message || 'กรุณาลองใหม่';
+  }
+}
+
+async function markNetflixPaid() {
+  const action = netflixIsPaid ? 'mark_unpaid' : 'mark_paid';
+  const confirmText = netflixIsPaid
+    ? 'ยืนยันเปลี่ยนสถานะ Netflix ทั้งบัญชีเป็นยังไม่จ่ายใช่หรือไม่?'
+    : 'ยืนยันว่าได้ชำระค่า Netflix สำหรับทั้งบัญชีแล้วใช่หรือไม่?';
+  if (!(await window.adminConfirm('ยืนยันการเปลี่ยนสถานะ', confirmText))) return;
+  markNetflixPaidButton.disabled = true;
+  markNetflixPaidButton.textContent = 'กำลังบันทึก...';
+  try {
+    const response = await fetch(STATUS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ action, token: adminToken })
     });
-    if(sel.disabled)close();
-  }
-  function place(){
-    const r=trg.getBoundingClientRect(),below=innerHeight-r.bottom-12,above=r.top-12,up=below<180&&above>below;
-    const mh=Math.max(110,Math.min(320,up?above:below));
-    menu.style.width=r.width+'px';menu.style.maxHeight=mh+'px';
-    menu.style.left=Math.max(10,Math.min(r.left,innerWidth-r.width-10))+'px';
-    menu.style.top=(up?Math.max(10,r.top-Math.min(menu.scrollHeight+12,mh)-8):r.bottom+8)+'px';
-    menu.style.transformOrigin=up?'bottom':'top';
-  }
-  function open(){
-    if(sel.disabled)return;
-    clearTimeout(ct);sync();menu.hidden=false;place();void menu.offsetWidth;
-    menu.classList.add('show');wrap.classList.add('open');trg.setAttribute('aria-expanded','true');
-    const s=menu.querySelector('[aria-selected=true]');if(s)s.scrollIntoView({block:'nearest'});
-  }
-  function close(){
-    if(menu.hidden)return;
-    menu.classList.remove('show');wrap.classList.remove('open');trg.setAttribute('aria-expanded','false');
-    clearTimeout(ct);ct=setTimeout(()=>{menu.hidden=true},reduce?0:210);
-  }
-  trg.addEventListener('click',()=>menu.hidden?open():close());
-  trg.addEventListener('keydown',e=>{
-    if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){
-      e.preventDefault();if(menu.hidden)open();
-      (menu.querySelector('[aria-selected=true]')||items()[0])?.focus();
-    }
-  });
-  menu.addEventListener('keydown',e=>{
-    const list=items(),i=list.indexOf(document.activeElement);
-    if(e.key==='Escape'){e.preventDefault();close();trg.focus()}
-    else if(e.key==='Tab')close();
-    else if(e.key==='ArrowDown'){e.preventDefault();list[Math.min(list.length-1,i+1)]?.focus()}
-    else if(e.key==='ArrowUp'){e.preventDefault();list[Math.max(0,i-1)]?.focus()}
-    else if(e.key==='Home'){e.preventDefault();list[0]?.focus()}
-    else if(e.key==='End'){e.preventDefault();list[list.length-1]?.focus()}
-  });
-  document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target)&&!menu.contains(e.target))close()});
-  addEventListener('resize',()=>{if(!menu.hidden)place()});
-  addEventListener('scroll',e=>{if(!menu.hidden&&!menu.contains(e.target))close()},true);
-  sel.addEventListener('change',sync);
-  new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
-  sync();
-}
-enhance(el.name);
-
-const money=v=>{const n=Math.max(0,Number(v)||0);return(Number.isFinite(n)?n:0).toLocaleString('th-TH',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})};
-const withUnit=(node,value)=>{node.replaceChildren(document.createTextNode(value));const s=document.createElement('small');s.textContent='บาท';node.appendChild(s)};
-const replay=n=>{if(reduce||!n)return;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')};
-function bangkokExpiry(date){
-  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date).reduce((r,x)=>{if(x.type!=='literal')r[x.type]=Number(x.value);return r},{});
-  const last=new Date(Date.UTC(p.year,p.month+1,0)).getUTCDate();
-  return new Date(Date.UTC(p.year,p.month,Math.min(p.day,last),p.hour-7,p.minute,p.second));
-}
-const bkk=d=>new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Bangkok'}).format(d)+' น.';
-
-const nfValue=$('netflixPaidValue'),nfPaid=$('netflixPaidDate'),nfExp=$('netflixExpiryDate'),markBtn=$('markNetflixPaid');
-const markLabel=()=>netflixIsPaid?'ทำเครื่องหมายว่ายังไม่จ่าย':'ทำเครื่องหมายว่าจ่ายแล้ว';
-function renderNetflixStatus(data){
-  if(!data||data.success!==true)throw new Error('ข้อมูลสถานะไม่ถูกต้อง');
-  const paid=Number(data.paid)===1;
-  netflixIsPaid=paid;
-  $('openStatus').dataset.paid=paid?'1':'0';
-  markBtn.textContent=markLabel();
-  markBtn.classList.toggle('ok',!paid);
-  nfValue.textContent=paid?'สถานะ จ่ายแล้ว':'สถานะ ยังไม่จ่าย';
-  nfValue.className='nf-val '+(paid?'paid':'unpaid');
-  if(paid){
-    const at=Number(data.paidAt);
-    const d=Number.isFinite(at)&&at>0?new Date(at):data.paidDate?new Date(data.paidDate+'T00:00:00+07:00'):null;
-    const ok=d&&!Number.isNaN(d.getTime());
-    nfPaid.textContent=ok?'ชำระเมื่อ '+bkk(d):'ไม่มีข้อมูลวันเวลาที่ชำระ';
-    nfExp.textContent=ok?'วันหมดอายุ Netflix: '+bkk(bangkokExpiry(d)):'วันหมดอายุ Netflix: ไม่สามารถคำนวณได้';
-    nfPaid.hidden=nfExp.hidden=false;
-  }else{nfPaid.textContent=nfExp.textContent='';nfPaid.hidden=nfExp.hidden=true}
-  replay(nfValue);
-}
-async function loadNetflixStatus(){
-  try{
-    const r=await fetch(STATUS_API+'?action=status',{cache:'no-store'});
-    if(!r.ok)throw new Error('โหลดสถานะ Netflix ไม่สำเร็จ');
-    renderNetflixStatus(await r.json());
-  }catch(e){
-    nfValue.textContent='ไม่สามารถโหลดสถานะได้';nfValue.className='nf-val unpaid';
-    nfPaid.hidden=false;nfPaid.textContent=e.message||'กรุณาลองใหม่';nfExp.hidden=true;
-  }
-}
-async function markNetflixPaid(){
-  const action=netflixIsPaid?'mark_unpaid':'mark_paid';
-  const ok=await ask('ยืนยันการเปลี่ยนสถานะ',netflixIsPaid?'ยืนยันเปลี่ยนสถานะ Netflix ทั้งบัญชีเป็นยังไม่จ่ายใช่หรือไม่?':'ยืนยันว่าได้ชำระค่า Netflix สำหรับทั้งบัญชีแล้วใช่หรือไม่?','ยืนยัน');
-  if(!ok)return;
-  const was=netflixIsPaid;
-  markBtn.disabled=true;markBtn.textContent='กำลังบันทึก...';
-  try{
-    const r=await fetch(STATUS_API,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({action,token:adminToken})});
-    if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด');
-    const res=await r.json();
-    if(!res||res.success!==true)throw new Error(res&&res.error?res.error:'บันทึกสถานะไม่สำเร็จ');
-    setStatus(was?'เปลี่ยนสถานะ Netflix เป็นยังไม่จ่ายเรียบร้อยแล้ว':'บันทึกสถานะ Netflix เป็นจ่ายแล้วเรียบร้อย','success');
+    if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด');
+    const result = await response.json();
+    if (!result || result.success !== true) throw new Error(result && result.error ? result.error : 'บันทึกสถานะไม่สำเร็จ');
+    setStatus(netflixIsPaid ? 'เปลี่ยนสถานะ Netflix เป็นยังไม่จ่ายเรียบร้อยแล้ว' : 'บันทึกสถานะ Netflix เป็นจ่ายแล้วเรียบร้อย', 'success');
     await loadNetflixStatus();
-  }catch(e){
-    setStatus(e.message||'ไม่สามารถบันทึกสถานะ Netflix ได้','error');
-    markBtn.textContent=markLabel();
-  }finally{markBtn.disabled=false}
+  } catch (error) {
+    setStatus(error.message || 'ไม่สามารถบันทึกสถานะ Netflix ได้', 'error');
+    markNetflixPaidButton.textContent = netflixIsPaid ? 'ทำเครื่องหมายว่ายังไม่จ่าย' : 'ทำเครื่องหมายว่าจ่ายแล้ว';
+  } finally {
+    markNetflixPaidButton.disabled = false;
+  }
 }
-markBtn.addEventListener('click',markNetflixPaid);
 
-function updateUI(name){
-  const user=users.find(u=>u.name===name);
-  if(!user){el.sum.dataset.state='empty';el.amount.value='';el.submit.disabled=true;lastMember='';return}
-  const a=Math.max(0,Number.parseFloat(user.amount)||0),b=Math.max(0,Number.parseFloat(user.balance)||0);
-  withUnit(el.amt,money(a));withUnit(el.bal,money(b));withUnit(el.total,money(a+b));
-  el.amount.value=(a+b).toFixed(2);
-  el.sum.dataset.state='data';
-  if(name!==lastMember){lastMember=name;[el.sum.querySelector('.data'),el.amount].forEach(replay)}
-  el.submit.disabled=false;
+const money = value => {
+  const number = Math.max(0, Number(value) || 0);
+  return (Number.isFinite(number) ? number : 0).toLocaleString('th-TH', {
+    minimumFractionDigits: Number.isInteger(number) ? 0 : 2,
+    maximumFractionDigits: 2
+  });
+};
+
+function setStatus(message, type = '') {
+  elements.status.className = message ? 'status show ' + type : 'status';
+  elements.status.replaceChildren();
+  if (!message) return;
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('fill', 'none');
+  icon.setAttribute('stroke', 'currentColor');
+  icon.setAttribute('stroke-width', '1.8');
+  icon.setAttribute('stroke-linecap', 'round');
+  icon.setAttribute('stroke-linejoin', 'round');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', type === 'error' ? 'M12 8v4m0 4h.01M10.3 3.9 2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z' : 'm5 12 4 4L19 6');
+  icon.appendChild(path);
+  const text = document.createElement('span');
+  text.textContent = message;
+  elements.status.append(icon, text);
+}
+
+let lastAnimatedMember = "";
+function replayMemberAnimation(element, animationClass = "member-change") {
+  if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.classList.remove(animationClass);
+  void element.offsetWidth;
+  element.classList.add(animationClass);
+}
+function updateUI(name) {
+  const user = users.find(item => item.name === name);
+  const memberChanged = Boolean(name && name !== lastAnimatedMember);
+  if (memberChanged) {
+    lastAnimatedMember = name;
+    [elements.info, elements.amountTotal, elements.balance, elements.summaryTotal, elements.amount].forEach((element,index) => {
+      replayMemberAnimation(element, index === 0 ? "member-panel-change" : "member-change");
+    });
+  }
+  if (!user) {
+    elements.info.classList.remove('visible');
+    elements.summaryPlaceholder.style.display = 'grid';
+    elements.amount.value = '';
+    elements.submit.disabled = true;
+    return;
+  }
+
+  const amount = Math.max(0, Number.parseFloat(user.amount) || 0);
+  const balance = Math.max(0, Number.parseFloat(user.balance) || 0);
+  elements.amountTotal.textContent = money(amount);
+  elements.balance.textContent = money(balance);
+  elements.summaryTotal.replaceChildren(document.createTextNode(money(amount + balance)));
+  const currency = document.createElement('small');
+  currency.textContent = 'บาท';
+  elements.summaryTotal.appendChild(currency);
+  elements.summaryPlaceholder.style.display = 'none';
+  elements.amount.value = (amount + balance).toFixed(2);
+  elements.info.classList.add('visible');
+  elements.submit.disabled = false;
   setStatus('');
 }
-async function loadUsers(){
-  el.refresh.disabled=true;el.name.disabled=true;
-  el.name.innerHTML='<option value="" disabled hidden data-placeholder="true">กำลังโหลดรายชื่อ...</option>';
-  if(!selectedMemberName)el.sum.dataset.state='loading';
-  setStatus('กำลังเชื่อมต่อและโหลดข้อมูลสมาชิก...','',true);
-  try{
-    const r=await fetch(API,{cache:'no-store'});
-    if(!r.ok)throw new Error('โหลดข้อมูลไม่สำเร็จ ('+r.status+')');
-    const data=await r.json();
-    const list=Array.isArray(data)?data:data&&Array.isArray(data.members)?data.members:null;
-    if(!list)throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
-    users=list.filter(u=>u&&typeof u.name==='string'&&u.name.trim());
-    el.name.innerHTML='<option value="" disabled hidden data-placeholder="true">เลือกสมาชิกที่ต้องการ</option>';
-    users.forEach(u=>{const o=document.createElement('option');o.value=u.name;o.textContent=u.name;el.name.appendChild(o)});
-    selectedMemberName=users.some(u=>u.name===selectedMemberName)?selectedMemberName:'';
-    el.name.value=selectedMemberName;el.name.disabled=false;
-    updateUI(el.name.value);
-    if(!Array.isArray(data)&&data.netflix&&data.netflix.success===true)renderNetflixStatus(data.netflix);
-    if(users.length)setStatus('โหลดรายชื่อสมาชิก '+users.length+' รายการเรียบร้อยแล้ว','success');
-    else setStatus('ยังไม่มีรายชื่อสมาชิกในระบบ','error');
-  }catch(e){
-    users=[];
-    el.name.innerHTML='<option value="" disabled hidden data-placeholder="true">ไม่สามารถโหลดรายชื่อได้</option>';
-    el.sum.dataset.state='empty';
-    setStatus(e.message||'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่','error');
-  }finally{el.refresh.disabled=false}
+
+async function loadUsers() {
+  elements.refresh.disabled = true;
+  elements.name.disabled = true;
+  elements.name.innerHTML = '<option value="" disabled hidden data-placeholder="true">กำลังโหลดรายชื่อ...</option>';
+  setStatus('กำลังเชื่อมต่อและโหลดข้อมูลสมาชิก...');
+  try {
+    const response = await fetch(API_URL, { cache: 'no-store' });
+    if (!response.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ (' + response.status + ')');
+    const data = await response.json();
+    const memberList = Array.isArray(data) ? data : data && Array.isArray(data.members) ? data.members : null;
+    if (!memberList) throw new Error('รูปแบบข้อมูลจากเซิร์ฟเวอร์ไม่ถูกต้อง');
+    users = memberList.filter(user => user && typeof user.name === 'string' && user.name.trim());
+    elements.name.innerHTML = '<option value="" disabled hidden data-placeholder="true">เลือกสมาชิกที่ต้องการ</option>';
+    users.forEach(user => {
+      const option = document.createElement('option');
+      option.value = user.name;
+      option.textContent = user.name;
+      elements.name.appendChild(option);
+    });
+    const selectedName = selectedMemberName || elements.name.value;
+    const selectedMemberExists = users.some(user => user.name === selectedName);
+    selectedMemberName = selectedMemberExists ? selectedName : '';
+    elements.name.value = selectedMemberName;
+    elements.name.disabled = false;
+    updateUI(elements.name.value);
+    if (!Array.isArray(data) && data.netflix && data.netflix.success === true) {
+      renderNetflixStatus(data.netflix);
+    }
+    setStatus(users.length ? 'โหลดรายชื่อสมาชิก ' + users.length + ' รายการเรียบร้อยแล้ว' : 'ยังไม่มีรายชื่อสมาชิกในระบบ');
+    if (!users.length) setStatus('ยังไม่มีรายชื่อสมาชิกในระบบ', 'error');
+  } catch (error) {
+    users = [];
+    elements.name.innerHTML = '<option value="" disabled hidden data-placeholder="true">ไม่สามารถโหลดรายชื่อได้</option>';
+    setStatus(error.message || 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่', 'error');
+  } finally {
+    elements.refresh.disabled = false;
+  }
 }
-async function submitPay(){
-  if(isSubmitting)return;
-  const name=el.name.value,amount=Number(el.amount.value);
-  if(!name){setStatus('กรุณาเลือกรายชื่อสมาชิก','error');return}
-  if(!Number.isFinite(amount)||amount<=0){setStatus('กรุณากรอกจำนวนเงินที่มากกว่า 0 บาท','error');el.amount.focus();return}
-  const ok=await ask('ยืนยันการหักเงิน','สมาชิก: '+name+'\nจำนวน: '+money(amount)+' บาท\n\nโปรดตรวจสอบข้อมูลก่อนยืนยัน','ยืนยัน');
-  if(!ok)return;
-  isSubmitting=true;el.submit.disabled=true;el.name.disabled=true;el.refresh.disabled=true;
-  el.submit.innerHTML='<span class="spin" aria-hidden="true"></span> กำลังดำเนินการ...';
-  setStatus('กำลังส่งคำขอ กรุณาอย่าปิดหน้านี้','',true);
-  let done=false;
-  try{
-    const params=new URLSearchParams({action:'admin_confirm',token:adminToken,name,pay_amount:amount.toFixed(2)});
-    const r=await fetch(API+'?'+params.toString(),{cache:'no-store'});
-    if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')');
-    const text=(await r.text()).trim();
-    if(text!=='Success')throw new Error('ไม่สามารถบันทึกได้: '+text);
-    selectedMemberName=name;el.name.value=name;done=true;
+
+async function submitPay() {
+  if (isSubmitting) return;
+  const name = elements.name.value;
+  const amount = Number(elements.amount.value);
+  if (!name) {
+    setStatus('กรุณาเลือกรายชื่อสมาชิก', 'error');
+    elements.name.focus();
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    setStatus('กรุณากรอกจำนวนเงินที่มากกว่า 0 บาท', 'error');
+    elements.amount.focus();
+    return;
+  }
+
+  const confirmed = await window.adminConfirm('ยืนยันการหักเงิน', 'สมาชิก: ' + name + '\nจำนวน: ' + money(amount) + ' บาท\n\nโปรดตรวจสอบข้อมูลก่อนยืนยัน');
+  if (!confirmed) return;
+
+  isSubmitting = true;
+  elements.submit.disabled = true;
+  elements.name.disabled = true;
+  elements.refresh.disabled = true;
+  elements.submit.innerHTML = '<span class="spinner" aria-hidden="true"></span> กำลังดำเนินการ...';
+  setStatus('กำลังส่งคำขอ กรุณาอย่าปิดหน้านี้');
+
+  try {
+    const params = new URLSearchParams({
+      action: 'admin_confirm',
+      token: adminToken,
+      name,
+      pay_amount: amount.toFixed(2)
+    });
+    const response = await fetch(API_URL + '?' + params.toString(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด (' + response.status + ')');
+    const result = (await response.text()).trim();
+
+    if (result !== 'Success') throw new Error('ไม่สามารถบันทึกได้: ' + result);
+    selectedMemberName = name;
+    elements.name.value = name;
+    setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
+    elements.pass.value = '';
     await loadUsers();
-    setStatus('บันทึกการหักเงินของ '+name+' จำนวน '+money(amount)+' บาทเรียบร้อยแล้ว','success');
-  }catch(e){
-    setStatus(e.message||'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง','error');
-  }finally{
-    isSubmitting=false;
-    if(!done)el.name.disabled=false;
-    el.refresh.disabled=false;
-    el.submit.disabled=!el.name.value;
-    el.submit.innerHTML=SUBMIT_HTML;
+    setStatus('บันทึกการหักเงินของ ' + name + ' จำนวน ' + money(amount) + ' บาทเรียบร้อยแล้ว', 'success');
+  } catch (error) {
+    setStatus(error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองอีกครั้ง', 'error');
+  } finally {
+    isSubmitting = false;
+    elements.submit.disabled = !elements.name.value;
+    elements.name.disabled = false;
+    elements.refresh.disabled = false;
+    elements.submit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 10l7-7 7 7"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg> ยืนยันการหักเงิน';
   }
 }
-el.name.addEventListener('change',e=>{selectedMemberName=e.target.value;updateUI(selectedMemberName)});
-el.amount.addEventListener('input',()=>{el.submit.disabled=!el.name.value||!(Number(el.amount.value)>0)});
-el.amount.addEventListener('keydown',e=>{if(e.key==='Enter')submitPay()});
-el.submit.addEventListener('click',submitPay);
-el.refresh.addEventListener('click',loadUsers);
 
-const loginForm=$('loginForm'),loginPassword=$('loginPassword'),loginButton=$('loginButton'),loginError=$('loginError');
-let loginDebounce=0,loginBusy=false;
-$('eye').addEventListener('click',e=>{
-  const show=loginPassword.type==='password';
-  loginPassword.type=show?'text':'password';
-  e.currentTarget.setAttribute('aria-pressed',String(show));
-  e.currentTarget.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');
+elements.name.addEventListener('change', event => {
+  selectedMemberName = event.target.value;
+  updateUI(selectedMemberName);
 });
-async function submitAdminLogin(){
-  if(loginBusy||!loginPassword.value)return;
-  loginBusy=true;loginButton.disabled=true;loginPassword.readOnly=true;
-  loginButton.innerHTML='<span class="spin" aria-hidden="true"></span> กำลังตรวจสอบ...';loginError.textContent='';
-  try{
-    const r=await fetch(STATUS_API,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({action:'admin_login',password:loginPassword.value})});
-    const res=await r.json();
-    if(!r.ok||!res||res.success!==true||!res.token)throw new Error(res&&res.error?res.error:'รหัสผ่านไม่ถูกต้อง');
-    adminToken=res.token;loginPassword.value='';loginPassword.type='password';
-    document.body.classList.add('authenticated');
-    loadUsers();loadNetflixStatus();
-  }catch(e){
-    loginError.textContent=e.message||'เข้าสู่ระบบไม่สำเร็จ';
-    loginForm.classList.remove('shake');void loginForm.offsetWidth;loginForm.classList.add('shake');
-    loginPassword.readOnly=false;loginPassword.focus();loginPassword.select();
-  }finally{
-    loginBusy=false;loginPassword.readOnly=false;loginButton.disabled=false;loginButton.textContent='เข้าสู่ระบบ';
+elements.amount.addEventListener('input', () => {
+  elements.submit.disabled = !elements.name.value || !(Number(elements.amount.value) > 0);
+});
+elements.submit.addEventListener('click', submitPay);
+elements.refresh.addEventListener('click', loadUsers);
+markNetflixPaidButton.addEventListener('click', markNetflixPaid);
+document.getElementById('togglePassword').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const visible = elements.pass.type === 'password';
+  elements.pass.type = visible ? 'text' : 'password';
+  button.setAttribute('aria-pressed', String(visible));
+  button.setAttribute('aria-label', visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+});
+elements.pass.addEventListener('keydown', event => {
+  if (event.key === 'Enter') elements.name.focus();
+});
+elements.amount.addEventListener('keydown', event => {
+  if (event.key === 'Enter') submitPay();
+});
+
+const loginForm = document.getElementById('loginForm');
+const loginPassword = document.getElementById('loginPassword');
+const loginButton = document.getElementById('loginButton');
+const loginError = document.getElementById('loginError');
+
+async function validateAdminSession(token) {
+  const response = await fetch(STATUS_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: new URLSearchParams({ action: 'admin_validate', token })
+  });
+  const result = await response.json();
+  return response.ok && result && result.success === true;
+}
+
+async function enterAdmin(token) {
+  adminToken = token;
+  localStorage.removeItem('admin_session_token');
+  sessionStorage.removeItem('admin_session_token');
+  loginPassword.value = '';
+  const loginGate = document.querySelector('.login-gate');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.body.classList.add('authenticated');
+  if (loginGate && !reduceMotion) {
+    loginGate.classList.add('login-exiting');
+    const card = loginGate.querySelector('.login-card');
+    const animations = [
+      loginGate.animate(
+        [{opacity:1,backdropFilter:'blur(0px)'},{opacity:0,backdropFilter:'blur(12px)'}],
+        {duration:560,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}
+      )
+    ];
+    if (card) {
+      animations.push(card.animate(
+        [{opacity:1,transform:'translate3d(0,0,0) scale(1)',filter:'blur(0)'},{opacity:0,transform:'translate3d(0,-28px,0) scale(.94)',filter:'blur(8px)'}],
+        {duration:500,easing:'cubic-bezier(.16,1,.3,1)',fill:'forwards'}
+      ));
+    }
+    await Promise.all(animations.map(animation => animation.finished.catch(() => {})));
+    loginGate.classList.remove('login-exiting');
+  }
+  await Promise.all([loadUsers(), loadNetflixStatus()]);
+}
+
+let loginDebounce = 0;
+let loginInProgress = false;
+
+async function submitAdminLogin() {
+  if (loginInProgress || !loginPassword.value) return;
+  loginInProgress = true;
+  loginButton.disabled = true;
+  loginPassword.disabled = true;
+  loginButton.textContent = 'กำลังตรวจสอบ...';
+  loginError.textContent = '';
+  try {
+    const response = await fetch(STATUS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ action: 'admin_login', password: loginPassword.value })
+    });
+    const result = await response.json();
+    if (!response.ok || !result || result.success !== true || !result.token) {
+      throw new Error(result && result.error ? result.error : 'รหัสผ่านไม่ถูกต้อง');
+    }
+    await enterAdmin(result.token);
+  } catch (error) {
+    loginError.textContent = error.message || 'เข้าสู่ระบบไม่สำเร็จ';
+    loginPassword.disabled = false;
+    loginPassword.focus();
+    loginPassword.select();
+  } finally {
+    loginInProgress = false;
+    loginPassword.disabled = false;
+    loginButton.disabled = false;
+    loginButton.textContent = 'เข้าสู่ระบบ';
   }
 }
-loginPassword.addEventListener('input',()=>{
-  clearTimeout(loginDebounce);loginError.textContent='';
-  if(loginPassword.value)loginDebounce=setTimeout(submitAdminLogin,750);
-});
-loginForm.addEventListener('submit',e=>{e.preventDefault();clearTimeout(loginDebounce);submitAdminLogin()});
-loginPassword.focus();
 
-(()=>{
-  const items=document.querySelectorAll('.reveal');
-  if(reduce||!('IntersectionObserver' in window)){items.forEach(n=>n.classList.add('in'));return}
-  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.1,rootMargin:'0px 0px -30px 0px'});
-  items.forEach(n=>io.observe(n));
+loginPassword.addEventListener('input', () => {
+  window.clearTimeout(loginDebounce);
+  loginError.textContent = '';
+  if (!loginPassword.value) return;
+  loginDebounce = window.setTimeout(submitAdminLogin, 750);
+});
+
+loginForm.addEventListener('submit', event => {
+  event.preventDefault();
+  window.clearTimeout(loginDebounce);
+  submitAdminLogin();
+});
+
+(async function initializeAdmin() {
+  localStorage.removeItem('admin_session_token');
+  sessionStorage.removeItem('admin_session_token');
+  document.body.classList.remove('authenticated');
+  loginPassword.focus();
+})();
+
+</script>
+
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealItems = document.querySelectorAll('.panel,.info-strip,.info-tile,.footer,.section-heading');
+  revealItems.forEach((element,index) => {
+    element.setAttribute('data-premium-reveal','');
+    element.style.transitionDelay = Math.min(index % 4,3) * 75 + 'ms';
+  });
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealItems.forEach(element => element.classList.add('premium-in'));
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('premium-in');
+        observer.unobserve(entry.target);
+      });
+    }, {threshold:0.12,rootMargin:'0px 0px -35px 0px'});
+    revealItems.forEach(element => observer.observe(element));
+  }
 })();
 </script>
+
+<script>
+(() => {
+  const dialog = document.getElementById('statusDialog');
+  const openButton = document.querySelector('[data-open-status]');
+  const closeButton = dialog && dialog.querySelector('[data-close-status]');
+  if (!dialog || !openButton || !closeButton) return;
+
+  openButton.addEventListener('click', event => {
+    event.preventDefault();
+    if (!dialog.open) dialog.showModal();
+  });
+
+  closeButton.addEventListener('click', event => {
+    event.preventDefault();
+    if (dialog.open) dialog.close();
+  });
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && dialog.open) dialog.close();
+  });
+
+  dialog.addEventListener('close', () => {
+    dialog.classList.remove('is-closing');
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const selects = [...document.querySelectorAll('select')];
+  selects.forEach(select => {
+    if (select.dataset.customSelectReady === 'true') return;
+    select.dataset.customSelectReady = 'true';
+    const host = select.parentElement;
+    if (!host) return;
+    select.classList.add('native-select-source');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'custom-select';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+    trigger.setAttribute('aria-haspopup','listbox');
+    trigger.setAttribute('aria-expanded','false');
+    const label = document.createElement('span');
+    label.className = 'custom-select-label';
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    chevron.setAttribute('viewBox','0 0 24 24');
+    chevron.setAttribute('fill','none');
+    chevron.setAttribute('stroke','currentColor');
+    chevron.setAttribute('stroke-width','1.8');
+    chevron.setAttribute('stroke-linecap','round');
+    chevron.setAttribute('stroke-linejoin','round');
+    chevron.classList.add('custom-select-chevron');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','m6 9 6 6 6-6');
+    chevron.appendChild(path);
+    trigger.append(label,chevron);
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+    menu.setAttribute('role','listbox');
+    menu.hidden = true;
+    document.body.appendChild(menu);
+    wrapper.appendChild(trigger);
+    host.insertBefore(wrapper,select);
+    let activeIndex = -1;
+    let closeTimer = 0;
+    const options = () => [...select.options];
+    const selectedIndex = () => Math.max(0,select.selectedIndex);
+    const sync = () => {
+      const current = options()[selectedIndex()];
+      const hasSelection = current && current.value !== '' && !current.disabled && !current.hidden;
+      label.textContent = hasSelection ? current.textContent : (select.getAttribute('data-placeholder') || 'เลือกชื่อสมาชิก');
+      wrapper.classList.toggle('is-placeholder',!hasSelection);
+      trigger.disabled = select.disabled;
+      wrapper.classList.toggle('is-disabled',select.disabled);
+      menu.replaceChildren();
+      const available = options().filter(option => !option.hidden && !option.disabled && option.value !== '' && option.dataset.placeholder !== 'true');
+      if (!available.length) {
+        const empty = document.createElement('div');
+        empty.className = 'custom-select-empty';
+        empty.textContent = 'ไม่มีตัวเลือก';
+        menu.appendChild(empty);
+      }
+      available.forEach(option => {
+        const index = options().indexOf(option);
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'custom-select-option';
+        item.setAttribute('role','option');
+        item.setAttribute('aria-selected',String(index === select.selectedIndex));
+        item.disabled = option.disabled;
+        item.textContent = option.textContent;
+        item.addEventListener('click',() => {
+          select.selectedIndex = index;
+          select.dispatchEvent(new Event('change',{bubbles:true}));
+          sync();
+          close();
+          trigger.focus();
+        });
+        menu.appendChild(item);
+      });
+      if (select.disabled) close();
+    };
+    const position = () => {
+      const rect = trigger.getBoundingClientRect();
+      const roomBelow = window.innerHeight - rect.bottom - 12;
+      const roomAbove = rect.top - 12;
+      const openAbove = roomBelow < 180 && roomAbove > roomBelow;
+      const maxHeight = Math.max(110,Math.min(320,(openAbove ? roomAbove : roomBelow)));
+      menu.style.left = Math.max(10,Math.min(rect.left,window.innerWidth - rect.width - 10)) + 'px';
+      menu.style.width = rect.width + 'px';
+      menu.style.maxHeight = maxHeight + 'px';
+      menu.style.top = openAbove ? Math.max(10,rect.top - maxHeight - 8) + 'px' : Math.min(window.innerHeight - maxHeight - 10,rect.bottom + 8) + 'px';
+    };
+    const open = () => {
+      if (select.disabled) return;
+      window.clearTimeout(closeTimer);
+      sync();
+      menu.hidden = false;
+      menu.classList.remove('is-hiding');
+      position();
+      menu.classList.add('is-visible');
+      wrapper.classList.add('is-open');
+      trigger.setAttribute('aria-expanded','true');
+      const selected = menu.querySelector('[aria-selected="true"]');
+      if (selected) selected.scrollIntoView({block:'nearest'});
+    };
+    const close = () => {
+      if (menu.hidden) return;
+      menu.classList.remove('is-visible');
+      menu.classList.add('is-hiding');
+      wrapper.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded','false');
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        menu.hidden = true;
+        menu.classList.remove('is-hiding');
+      },190);
+    };
+    trigger.addEventListener('click',() => menu.hidden ? open() : close());
+    trigger.addEventListener('keydown',event => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (menu.hidden) open();
+        else {
+          const items = [...menu.querySelectorAll('.custom-select-option:not(:disabled)')];
+          activeIndex = Math.min(items.length - 1,activeIndex + 1);
+          items[activeIndex]?.focus();
+        }
+      }
+    });
+    menu.addEventListener('keydown',event => {
+      const items = [...menu.querySelectorAll('.custom-select-option:not(:disabled)')];
+      const current = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        trigger.focus();
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const next = event.key === 'ArrowDown' ? Math.min(items.length - 1,current + 1) : Math.max(0,current - 1);
+        items[next]?.focus();
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
+      }
+    });
+    document.addEventListener('pointerdown',event => {
+      if (!wrapper.contains(event.target) && !menu.contains(event.target)) close();
+    });
+    window.addEventListener('resize',() => { if (!menu.hidden) position(); });
+    window.addEventListener('scroll',() => { if (!menu.hidden) position(); },true);
+    select.addEventListener('change',sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']});
+    sync();
+  });
+})();
+</script>
+
+<dialog class="admin-confirm-dialog" id="adminConfirmDialog" aria-labelledby="adminConfirmTitle" aria-describedby="adminConfirmText">
+  <div class="admin-confirm-inner">
+    <div class="admin-confirm-kicker">CONFIRM ACTION</div>
+    <h2 id="adminConfirmTitle">ยืนยันรายการ</h2>
+    <p id="adminConfirmText"></p>
+    <div class="admin-confirm-actions">
+      <button type="button" id="adminConfirmCancel">ยกเลิก</button>
+      <button type="button" class="accept" id="adminConfirmAccept">ยืนยัน</button>
+    </div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('adminConfirmDialog');
+  const title = document.getElementById('adminConfirmTitle');
+  const message = document.getElementById('adminConfirmText');
+  const cancel = document.getElementById('adminConfirmCancel');
+  const accept = document.getElementById('adminConfirmAccept');
+  if (!dialog || !title || !message || !cancel || !accept) return;
+
+  let resolvePending = null;
+  let closeTimer = 0;
+  let closing = false;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const finish = value => {
+    if (!resolvePending) return;
+    const resolve = resolvePending;
+    resolvePending = null;
+    clearTimeout(closeTimer);
+    closing = false;
+    dialog.classList.remove('is-closing');
+    if (dialog.open) dialog.close();
+    resolve(value);
+  };
+
+  const close = value => {
+    if (!resolvePending || closing) return;
+    closing = true;
+    dialog.classList.add('is-closing');
+    closeTimer = window.setTimeout(() => finish(value), reduceMotion ? 0 : 190);
+  };
+
+  window.adminConfirm = (heading, content, acceptLabel = 'ยืนยัน') => {
+    if (resolvePending || dialog.open) return Promise.resolve(false);
+    title.textContent = heading;
+    message.textContent = content;
+    accept.textContent = acceptLabel;
+    dialog.classList.remove('is-closing');
+    return new Promise(resolve => {
+      resolvePending = resolve;
+      dialog.showModal();
+      accept.focus();
+    });
+  };
+
+  cancel.addEventListener('click', () => close(false));
+  accept.addEventListener('click', () => close(true));
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    close(false);
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) close(false);
+  });
+  dialog.addEventListener('close', () => {
+    if (resolvePending) finish(false);
+  });
+})();
+</script>
+
 </body>
 </html>
