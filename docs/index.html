@@ -561,9 +561,9 @@ main{padding-bottom:76px}
 .control:focus{border-color:rgba(229,9,20,.8);box-shadow:0 0 0 4px rgba(229,9,20,.12)}
 .status-open,.submit,.pay-button,.netflix-paid-button{border-radius:10px}
 .status-dialog{overflow:hidden}
-.status-dialog.is-closing{animation:adminDialogExit .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.status-dialog.is-closing{animation:none!important;opacity:0;transform:translateY(14px) scale(.975);transition:opacity .28s ease,transform .28s cubic-bezier(.4,0,1,1);pointer-events:none}
 .status-dialog.is-closing::backdrop{animation:adminBackdropExit .28s ease both}
-.status-dialog.is-closing .status-panel,.status-dialog.is-closing .status-close{animation:adminDialogContentExit .22s ease both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .status-close{animation:none!important;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
 @keyframes adminDialogExit{to{opacity:0;transform:translateY(13px) scale(.975)}}
 @keyframes adminBackdropExit{to{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
 @keyframes adminDialogContentExit{to{opacity:0;transform:translateY(7px)}}
@@ -1394,23 +1394,30 @@ loginForm.addEventListener('submit', event => {
  const tone=(kind)=>{
   const ctx=getAudio();
   if(!ctx)return;
-  const now=ctx.currentTime;
-  const osc=ctx.createOscillator();
-  const gain=ctx.createGain();
-  const filter=ctx.createBiquadFilter();
-  filter.type='lowpass';
-  filter.frequency.setValueAtTime(kind==='tilt'?1500:2100,now);
-  osc.type=kind==='tilt'?'sine':'triangle';
-  osc.frequency.setValueAtTime(kind==='tilt'?360:520,now);
-  osc.frequency.exponentialRampToValueAtTime(kind==='tilt'?620:760,now+(kind==='tilt'?.16:.075));
-  gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(kind==='tilt'?.026:.035,now+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='tilt'?.2:.11));
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now+(kind==='tilt'?.21:.12));
+  const play=()=>{
+   const now=ctx.currentTime;
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   const filter=ctx.createBiquadFilter();
+   filter.type='lowpass';
+   filter.frequency.setValueAtTime(kind==='tilt'?1500:2100,now);
+   osc.type=kind==='tilt'?'sine':'triangle';
+   osc.frequency.setValueAtTime(kind==='tilt'?360:520,now);
+   osc.frequency.exponentialRampToValueAtTime(kind==='tilt'?620:760,now+(kind==='tilt'?.16:.075));
+   gain.gain.setValueAtTime(.0001,now);
+   gain.gain.exponentialRampToValueAtTime(kind==='tilt'?.026:.035,now+.012);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==='tilt'?.2:.11));
+   osc.connect(filter);
+   filter.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start(now);
+   osc.stop(now+(kind==='tilt'?.21:.12));
+  };
+  if(ctx.state==='suspended'){
+   ctx.resume().then(play).catch(()=>{});
+   return;
+  }
+  play();
  };
  document.addEventListener('pointerdown',event=>{
   const button=event.target.closest('button,a,[role="button"],[role="tab"],[role="menuitem"],.btn,.button,.control,.chip,.tab,.submit,.text-button,.netflix-paid-button,.status-open,.status-close');
