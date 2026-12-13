@@ -561,9 +561,10 @@ main{padding-bottom:76px}
 .control:focus{border-color:rgba(229,9,20,.8);box-shadow:0 0 0 4px rgba(229,9,20,.12)}
 .status-open,.submit,.pay-button,.netflix-paid-button{border-radius:10px}
 .status-dialog{overflow:hidden}
-.status-dialog.is-closing{animation:none!important;opacity:0;transform:translateY(14px) scale(.975);transition:opacity .28s ease,transform .28s cubic-bezier(.4,0,1,1);pointer-events:none}
-.status-dialog.is-closing::backdrop{animation:adminBackdropExit .28s ease both}
-.status-dialog.is-closing .status-panel,.status-dialog.is-closing .status-close{animation:none!important;opacity:0;transform:translateY(7px);transition:opacity .22s ease,transform .22s ease}
+.status-dialog.is-closing{animation:adminDialogEnter .34s var(--premium-ease) reverse both;pointer-events:none}
+.status-dialog.is-closing::backdrop{animation:premium-backdrop-in .38s ease reverse both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .netflix-account-status{animation:premium-enter .65s var(--motion-ease) reverse both}
+.status-dialog.is-closing .status-close{animation:premium-enter .7s var(--motion-ease) reverse both}
 @keyframes adminDialogExit{to{opacity:0;transform:translateY(13px) scale(.975)}}
 @keyframes adminBackdropExit{to{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
 @keyframes adminDialogContentExit{to{opacity:0;transform:translateY(7px)}}
@@ -1104,7 +1105,7 @@ loginForm.addEventListener('submit', event => {
       if (dialog.open) dialog.close();
       closing = false;
       dialog.classList.remove('is-closing');
-    }, reduceMotion ? 0 : 280);
+    }, reduceMotion ? 0 : 380);
   };
 
   openButton.addEventListener('click', event => {
