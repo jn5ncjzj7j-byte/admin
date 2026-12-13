@@ -1330,6 +1330,8 @@ loginForm.addEventListener('submit', event => {
   if(audio.state==='suspended')audio.resume().catch(()=>{});
   return audio;
  };
+ let lastTiltSound=0;
+ const tiltTone=()=>{const now=performance.now();if(now-lastTiltSound>450){lastTiltSound=now;tone('tilt')}};
  const tone=(kind)=>{
   const ctx=getAudio();
   if(!ctx)return;
@@ -1407,7 +1409,7 @@ loginForm.addEventListener('submit', event => {
    holdTimer=setTimeout(()=>{
     if(activePointer===event.pointerId){
      tiltStarted=true;
-     tone('tilt');
+     tiltTone();
      apply({clientX:startX,clientY:startY});
     }
    },180);
@@ -1428,7 +1430,7 @@ loginForm.addEventListener('submit', event => {
    }
    if(!tiltStarted){
     tiltStarted=true;
-    tone('tilt');
+    tiltTone();
    }
    apply(event);
   },{passive:true});
