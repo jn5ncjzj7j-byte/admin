@@ -542,6 +542,36 @@ body.authenticated .footer{animation:admin-section-in .65s cubic-bezier(.16,1,.3
 }
 </style>
 
+<style id="admin-premium-finish">
+.nav{background:rgba(9,9,9,.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(255,255,255,.09);box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.nav-title{font-weight:700;letter-spacing:2.5px;text-shadow:0 0 24px rgba(229,9,20,.28)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 78% 38%,rgba(229,9,20,.2),transparent 38%),linear-gradient(120deg,#16090b 0%,#0b0b0b 62%,#17090b 100%)}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 28%,rgba(255,255,255,.045) 48%,transparent 68%);background-size:220% 100%;animation:adminHeroSweep 12s ease-in-out infinite}
+.hero-content{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.hero h1{letter-spacing:-.8px;text-shadow:0 14px 42px rgba(0,0,0,.52)}
+main{padding-bottom:76px}
+.section-heading{font-size:21px;letter-spacing:-.25px;margin-bottom:20px}
+.dashboard-grid{gap:20px}
+.panel{position:relative;border:1px solid rgba(255,255,255,.105);border-radius:17px;background:linear-gradient(145deg,rgba(32,32,32,.97),rgba(16,16,16,.98));box-shadow:0 22px 65px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.045);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.panel-head{padding:23px 25px 19px;border-bottom:1px solid rgba(255,255,255,.085)}
+.panel-body{padding:24px 25px 26px}
+.panel-title{font-size:17px;letter-spacing:-.2px}
+.panel-sub{font-size:12px;line-height:1.6}
+.control{border-radius:10px;background:linear-gradient(145deg,#171717,#101010);border-color:rgba(255,255,255,.14);min-height:50px}
+.control:focus{border-color:rgba(229,9,20,.8);box-shadow:0 0 0 4px rgba(229,9,20,.12)}
+.status-open,.submit,.pay-button,.netflix-paid-button{border-radius:10px}
+.status-dialog{overflow:hidden}
+.status-dialog.is-closing{animation:adminDialogExit .28s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.status-dialog.is-closing::backdrop{animation:adminBackdropExit .28s ease both}
+.status-dialog.is-closing .status-panel,.status-dialog.is-closing .status-close{animation:adminDialogContentExit .22s ease both}
+@keyframes adminDialogExit{to{opacity:0;transform:translateY(13px) scale(.975)}}
+@keyframes adminBackdropExit{to{background:rgba(0,0,0,0);backdrop-filter:blur(0)}}
+@keyframes adminDialogContentExit{to{opacity:0;transform:translateY(7px)}}
+@keyframes adminHeroSweep{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+@media(max-width:800px){.panel-head{padding:21px 21px 17px}.panel-body{padding:21px}}
+@media(prefers-reduced-motion:reduce){.hero:after{animation:none}.status-dialog.is-closing,.status-dialog.is-closing::backdrop,.status-dialog.is-closing .status-panel,.status-dialog.is-closing .status-close{animation:none!important}}
+</style>
+
 </head>
 <body>
 <div class="login-gate"><form class="login-card" id="loginForm" autocomplete="off"><div class="login-logo"><img src="icon.png" alt="Netflix Admin logo"></div><h2>เข้าสู่ระบบผู้ดูแล</h2><p>กรอกรหัสผ่านผู้ดูแล ระบบจะตรวจสอบและเข้าสู่ระบบให้อัตโนมัติ</p><input id="loginPassword" type="password" autocomplete="off" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" placeholder="รหัสผ่านผู้ดูแล" aria-label="รหัสผ่านผู้ดูแล" required><button id="loginButton" type="submit">เข้าสู่ระบบ</button><div class="login-error" id="loginError" role="alert"></div></form></div>
@@ -1055,21 +1085,50 @@ loginForm.addEventListener('submit', event => {
   const closeButton = dialog && dialog.querySelector('[data-close-status]');
   if (!dialog || !openButton || !closeButton) return;
 
+  let closeTimer = 0;
+  let closing = false;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const open = () => {
+    if (dialog.open || closing) return;
+    window.clearTimeout(closeTimer);
+    dialog.classList.remove('is-closing');
+    dialog.showModal();
+  };
+
+  const close = () => {
+    if (!dialog.open || closing) return;
+    closing = true;
+    dialog.classList.add('is-closing');
+    closeTimer = window.setTimeout(() => {
+      if (dialog.open) dialog.close();
+      closing = false;
+      dialog.classList.remove('is-closing');
+    }, reduceMotion ? 0 : 280);
+  };
+
   openButton.addEventListener('click', event => {
     event.preventDefault();
-    if (!dialog.open) dialog.showModal();
+    open();
   });
 
   closeButton.addEventListener('click', event => {
     event.preventDefault();
-    if (dialog.open) dialog.close();
+    close();
+  });
+
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
   });
 
   dialog.addEventListener('click', event => {
-    if (event.target === dialog && dialog.open) dialog.close();
+    if (event.target === dialog) close();
   });
 
   dialog.addEventListener('close', () => {
+    window.clearTimeout(closeTimer);
+    closing = false;
     dialog.classList.remove('is-closing');
   });
 })();
