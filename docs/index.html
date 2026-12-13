@@ -468,6 +468,18 @@ body.authenticated .footer{animation:admin-section-in .65s cubic-bezier(.16,1,.3
 @media(max-width:520px){main{width:calc(100% - 28px);margin-top:-24px;padding-bottom:48px}.hero{min-height:290px;padding:38px 18px 58px}.hero h1{font-size:clamp(34px,9vw,42px)}.section-heading{min-height:52px;padding:11px 14px;font-size:19px}.dashboard-grid>.panel>.panel-head{min-height:70px;padding:17px}.dashboard-grid>.panel>.panel-body{padding:17px}.footer{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){body.authenticated .hero-content,body.authenticated .section-heading,body.authenticated .dashboard-grid>.panel,body.authenticated .footer{animation:none!important}.panel,.control,.custom-select-trigger,.text-button,.submit,.netflix-paid-button,.status-open,.status-close,.metric,.info-row{transition:none!important}.custom-select-menu{animation:none!important}}
 
+
+.premium-depth{position:relative;isolation:isolate;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform;transition:transform .42s cubic-bezier(.16,1,.3,1),border-color .35s,box-shadow .42s,background .35s}
+.premium-depth:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--depth-glow,0);background:radial-gradient(440px circle at var(--depth-x,50%) var(--depth-y,50%),rgba(255,255,255,.13),rgba(229,9,20,.055) 28%,transparent 68%);transition:opacity .3s;z-index:0}
+.premium-depth>*{position:relative;z-index:1}
+.premium-depth.is-tilting{transform:perspective(1100px) rotateX(var(--depth-rx,0deg)) rotateY(var(--depth-ry,0deg)) translate3d(0,var(--depth-lift,0px),0)}
+.premium-depth:hover{--depth-glow:1;border-color:rgba(255,255,255,.2);box-shadow:0 30px 75px rgba(0,0,0,.48),0 8px 28px rgba(229,9,20,.09),inset 0 1px rgba(255,255,255,.1)}
+.premium-depth .metric-value,.premium-depth .card-title,.premium-depth .panel-title{transform:translateZ(18px)}
+.premium-depth .metric-label,.premium-depth .panel-sub{transform:translateZ(10px)}
+.premium-depth:active{transition-duration:.12s}
+@media(hover:none),(pointer:coarse){.premium-depth{transform:none!important;will-change:auto}.premium-depth:before{display:none}}
+@media(prefers-reduced-motion:reduce){.premium-depth,.premium-depth:before{transition:none!important;transform:none!important;will-change:auto}.premium-depth:before{display:none}}
+
 </style>
 </head>
 <body>
@@ -1226,5 +1238,45 @@ loginForm.addEventListener('submit', event => {
 })();
 </script>
 
+
+<script>
+(()=>{
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+ const cards=document.querySelectorAll('.panel,.metric,.info-tile,.login-card,.status-panel');
+ cards.forEach(card=>card.classList.add('premium-depth'));
+ if(reduce||!fine)return;
+ cards.forEach(card=>{
+  let rect=null;
+  let frame=0;
+  const move=event=>{
+   rect=rect||card.getBoundingClientRect();
+   const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+   const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+   cancelAnimationFrame(frame);
+   frame=requestAnimationFrame(()=>{
+    card.style.setProperty('--depth-x',(px*100)+'%');
+    card.style.setProperty('--depth-y',(py*100)+'%');
+    card.style.setProperty('--depth-rx',((.5-py)*5.5)+'deg');
+    card.style.setProperty('--depth-ry',((px-.5)*7)+'deg');
+    card.style.setProperty('--depth-lift','-4px');
+    card.classList.add('is-tilting');
+   });
+  };
+  const reset=()=>{
+   rect=null;
+   cancelAnimationFrame(frame);
+   card.style.setProperty('--depth-rx','0deg');
+   card.style.setProperty('--depth-ry','0deg');
+   card.style.setProperty('--depth-lift','0px');
+   card.classList.remove('is-tilting');
+  };
+  card.addEventListener('pointerenter',()=>{rect=card.getBoundingClientRect()},{passive:true});
+  card.addEventListener('pointermove',move,{passive:true});
+  card.addEventListener('pointerleave',reset,{passive:true});
+  card.addEventListener('pointercancel',reset,{passive:true});
+ });
+})();
+</script>
 </body>
 </html>
